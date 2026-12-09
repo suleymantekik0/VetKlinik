@@ -1,26 +1,39 @@
-﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Identity
 @using VetKlinik.Web.Models.Entities
 @inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
 
 <ul class="navbar-nav">
 @if (SignInManager.IsSignedIn(User))
 {
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Hesabım">@User.Identity?.Name</a>
-    </li>
-    <li class="nav-item">
-        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button type="submit" class="nav-link btn btn-link text-dark">Çıkış</button>
-        </form>
+    var kullanici = await UserManager.GetUserAsync(User);
+    var rol = User.IsInRole(Roller.Admin) ? "Admin"
+            : User.IsInRole(Roller.Veteriner) ? "Veteriner"
+            : "Üye";
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            @(kullanici?.AdSoyad ?? User.Identity?.Name)
+            <span class="badge rounded-pill text-bg-light ms-1">@rol</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><h6 class="dropdown-header">@User.Identity?.Name</h6></li>
+            <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index">Hesabım</a></li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                    <button type="submit" class="dropdown-item text-danger">Çıkış Yap</button>
+                </form>
+            </li>
+        </ul>
     </li>
 }
 else
 {
     <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Üye Ol</a>
+        <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Giriş</a>
     </li>
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Giriş</a>
+    <li class="nav-item ms-lg-2">
+        <a class="btn btn-light btn-sm mt-1" asp-area="Identity" asp-page="/Account/Register">Üye Ol</a>
     </li>
 }
 </ul>

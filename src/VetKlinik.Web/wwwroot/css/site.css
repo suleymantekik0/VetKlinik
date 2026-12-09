@@ -1,31 +1,73 @@
-html {
-  font-size: 14px;
+/* ===== Pati Klinik teması: Bootstrap değişkenlerinin üzerine yazılır ===== */
+:root {
+  --vet-ana: #0f766e;        /* teal */
+  --vet-ana-koyu: #115e59;
+  --vet-ana-acik: #ccfbf1;
+  --vet-vurgu: #f59e0b;      /* amber */
+  --bs-primary: var(--vet-ana);
+  --bs-primary-rgb: 15, 118, 110;
+  --bs-link-color: var(--vet-ana);
+  --bs-link-color-rgb: 15, 118, 110;
+  --bs-link-hover-color: var(--vet-ana-koyu);
+  --bs-link-hover-color-rgb: 17, 94, 89;
+  --bs-body-bg: #f8fafc;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
+html { font-size: 15px; }
+@media (min-width: 768px) { html { font-size: 16px; } }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+.btn-primary {
+  --bs-btn-bg: var(--vet-ana);
+  --bs-btn-border-color: var(--vet-ana);
+  --bs-btn-hover-bg: var(--vet-ana-koyu);
+  --bs-btn-hover-border-color: var(--vet-ana-koyu);
+  --bs-btn-active-bg: var(--vet-ana-koyu);
+  --bs-btn-active-border-color: var(--vet-ana-koyu);
+  --bs-btn-disabled-bg: var(--vet-ana);
+  --bs-btn-disabled-border-color: var(--vet-ana);
 }
+.btn-outline-primary {
+  --bs-btn-color: var(--vet-ana);
+  --bs-btn-border-color: var(--vet-ana);
+  --bs-btn-hover-bg: var(--vet-ana);
+  --bs-btn-hover-border-color: var(--vet-ana);
+  --bs-btn-active-bg: var(--vet-ana-koyu);
+}
+.text-primary { color: var(--vet-ana) !important; }
 
-html {
-  position: relative;
-  min-height: 100%;
+.btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--vet-ana);
+  box-shadow: 0 0 0 .2rem rgba(15, 118, 110, .25);
 }
+.form-check-input:checked { background-color: var(--vet-ana); border-color: var(--vet-ana); }
 
-body {
-  margin-bottom: 60px;
-}
+/* Menü */
+.navbar-vet { background: linear-gradient(90deg, var(--vet-ana-koyu), var(--vet-ana)); }
+.navbar-vet .nav-link { color: rgba(255, 255, 255, .85); }
+.navbar-vet .nav-link:hover, .navbar-vet .nav-link:focus { color: #fff; }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* Ana sayfa */
+.hero {
+  background: linear-gradient(135deg, var(--vet-ana), #14b8a6);
+  color: #fff;
 }
+.hero-ikon { font-size: 8rem; line-height: 1; }
+.bolum-baslik {
+  border-left: 5px solid var(--vet-vurgu);
+  padding-left: .75rem;
+  font-size: 1.6rem;
+}
+.kart-hover { transition: transform .15s ease, box-shadow .15s ease; border: 0; }
+.kart-hover:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .1) !important; }
+.avatar {
+  flex: 0 0 56px; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--vet-ana-acik); color: var(--vet-ana-koyu);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1.2rem;
+}
+.card { border-radius: .75rem; }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
-}
+/* Alt bilgi */
+.footer-vet { background: #0f172a; color: #cbd5e1; }
+.footer-vet a { color: #99f6e4; text-decoration: none; }
+.footer-vet a:hover { text-decoration: underline; }

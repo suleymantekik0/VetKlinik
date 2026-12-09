@@ -1,8 +1,126 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model VetKlinik.Web.Models.ViewModels.AnaSayfaViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    // Pazartesiden başlayarak sırala
+    var saatler = Model.Klinik?.CalismaSaatleri
+        .OrderBy(c => ((int)c.Gun + 6) % 7)
+        .ToList() ?? [];
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero rounded-4 p-4 p-md-5 mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-7">
+            <h1 class="display-5 fw-bold">@(Model.Klinik?.Ad ?? "Veteriner Kliniği")</h1>
+            <p class="lead mb-4">
+                Evcil dostlarınızın muayene, aşı ve tedavi süreçlerini tek yerden takip edin;
+                uygun hekimden kolayca randevu alın.
+            </p>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a class="btn btn-light btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Hemen Üye Ol</a>
+                <a class="btn btn-outline-light btn-lg" asp-area="Identity" asp-page="/Account/Login">Giriş Yap</a>
+            }
+        </div>
+        <div class="col-lg-5 d-none d-lg-block text-center hero-ikon">&#128062;</div>
+    </div>
+</section>
+
+<section id="hizmetler" class="mb-5">
+    <h2 class="bolum-baslik mb-4">Hizmetlerimiz</h2>
+    @if (Model.Hizmetler.Count == 0)
+    {
+        <p class="text-muted">Henüz hizmet eklenmemiş.</p>
+    }
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var h in Model.Hizmetler)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm kart-hover">
+                    <div class="card-body">
+                        <h3 class="h5 card-title">@h.Ad</h3>
+                        @if (!string.IsNullOrWhiteSpace(h.Aciklama))
+                        {
+                            <p class="card-text text-muted">@h.Aciklama</p>
+                        }
+                    </div>
+                    <div class="card-footer bg-transparent d-flex justify-content-between">
+                        <span class="badge text-bg-light border">&#9201; @h.SureDakika dk</span>
+                        <span class="fw-semibold text-primary">@h.Ucret.ToString("C0", tr)</span>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<section id="veterinerler" class="mb-5">
+    <h2 class="bolum-baslik mb-4">Hekimlerimiz</h2>
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+        @foreach (var v in Model.Veterinerler)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm kart-hover">
+                    <div class="card-body d-flex gap-3">
+                        <div class="avatar">@v.Ad[..1]@v.Soyad[..1]</div>
+                        <div>
+                            <h3 class="h5 mb-1">@v.TamAd</h3>
+                            <div>
+                                @foreach (var u in v.Uzmanliklar.OrderBy(u => u.Ad))
+                                {
+                                    <span class="badge rounded-pill text-bg-secondary me-1">@u.Ad</span>
+                                }
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(v.Biyografi))
+                            {
+                                <p class="text-muted small mt-2 mb-0">@v.Biyografi</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@if (Model.Klinik is not null)
+{
+    <section id="iletisim" class="mb-4">
+        <h2 class="bolum-baslik mb-4">İletişim ve Çalışma Saatleri</h2>
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <p class="mb-2"><strong>Adres:</strong> @Model.Klinik.Adres</p>
+                        <p class="mb-2"><strong>Telefon:</strong> @Model.Klinik.Telefon</p>
+                        @if (!string.IsNullOrWhiteSpace(Model.Klinik.Email))
+                        {
+                            <p class="mb-0"><strong>E-posta:</strong> <a href="mailto:@Model.Klinik.Email">@Model.Klinik.Email</a></p>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm">
+                    <ul class="list-group list-group-flush">
+                        @foreach (var s in saatler)
+                        {
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>@tr.DateTimeFormat.GetDayName(s.Gun)</span>
+                                @if (s.Kapali)
+                                {
+                                    <span class="text-danger">Kapalı</span>
+                                }
+                                else
+                                {
+                                    <span>@s.AcilisSaati.ToString("HH:mm") – @s.KapanisSaati.ToString("HH:mm")</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+}

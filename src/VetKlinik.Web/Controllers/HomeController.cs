@@ -1,14 +1,38 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VetKlinik.Web.Data;
 using VetKlinik.Web.Models;
+using VetKlinik.Web.Models.ViewModels;
 
 namespace VetKlinik.Web.Controllers;
 
-public class HomeController : Controller
+public class HomeController(ApplicationDbContext db) : Controller
 {
-    public IActionResult Index()
+    /// <summary>Herkese açık ana sayfa: klinik bilgisi, çalışma saatleri, hizmetler ve hekimler.</summary>
+    public async Task<IActionResult> Index()
     {
-        return View();
+        var model = new AnaSayfaViewModel
+        {
+            Klinik = await db.Klinikler
+                .AsNoTracking()
+                .Include(k => k.CalismaSaatleri)
+                .FirstOrDefaultAsync(k => k.Aktif),
+
+            Hizmetler = await db.Hizmetler
+                .AsNoTracking()
+                .Where(h => h.Aktif)
+                .OrderBy(h => h.Ad)
+                .ToListAsync(),
+
+            Veterinerler = await db.Veterinerler
+                .AsNoTracking()
+                .Where(v => v.Aktif)
+                .Include(v => v.Uzmanliklar)
+                .OrderBy(v => v.Ad)
+                .ToListAsync()
+        };
+        return View(model);
     }
 
     public IActionResult Privacy()
