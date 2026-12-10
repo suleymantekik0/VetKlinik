@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text.Encodings.Web;
+using Microsoft.AspNetCore.Localization;
 using System.Text.Unicode;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.WebEncoders;
@@ -6,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Data;
 using VetKlinik.Web.Data.Seed;
 using VetKlinik.Web.Models.Entities;
+using VetKlinik.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,7 +39,24 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Identity/Account/AccessDenied";
 });
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    // Model binding hata mesajları (ör. sayı alanına harf girilmesi) Türkçe olsun
+    var m = options.ModelBindingMessageProvider;
+    m.SetValueMustNotBeNullAccessor(_ => "Bu alan zorunludur.");
+    m.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}' değeri {alan} için geçerli değil.");
+    m.SetValueIsInvalidAccessor(deger => $"'{deger}' değeri geçerli değil.");
+    m.SetValueMustBeANumberAccessor(alan => $"{alan} alanına bir sayı girilmelidir.");
+    m.SetMissingBindRequiredValueAccessor(alan => $"{alan} alanı zorunludur.");
+    m.SetUnknownValueIsInvalidAccessor(alan => $"{alan} için girilen değer geçerli değil.");
+    m.SetNonPropertyAttemptedValueIsInvalidAccessor(deger => $"'{deger}' değeri geçerli değil.");
+    m.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Girilen değer geçerli değil.");
+    m.SetNonPropertyValueMustBeANumberAccessor(() => "Bu alana bir sayı girilmelidir.");
+});
+
+// İş kuralları servis katmanında: MVC, REST API ve MCP araçları aynı servisleri kullanır
+builder.Services.AddScoped<IKlinikServisi, KlinikServisi>();
+builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
 
 // Türkçe karakterler (ş, ğ, ı...) HTML çıktısında &#x15F; gibi kodlanmasın
 builder.Services.Configure<WebEncoderOptions>(o =>
@@ -58,6 +78,16 @@ else
 }
 
 app.UseHttpsRedirection();
+
+// Sunucunun bölge ayarından bağımsız olarak tr-TR: ondalık ayırıcı virgül, ₺ biçimi, Türkçe gün adları
+var trKultur = new CultureInfo("tr-TR");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(trKultur),
+    SupportedCultures = [trKultur],
+    SupportedUICultures = [trKultur]
+});
+
 app.UseRouting();
 
 app.UseAuthentication();

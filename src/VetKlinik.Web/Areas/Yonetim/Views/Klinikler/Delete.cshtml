@@ -1,0 +1,26 @@
+@model Klinik
+@{
+    ViewData["Title"] = "Klinik Sil";
+}
+
+<div class="card shadow-sm border-danger form-kart">
+    <div class="card-body p-4">
+        <h1 class="h4 text-danger mb-3">Klinik silinsin mi?</h1>
+        <dl class="row">
+            <dt class="col-sm-3">Klinik</dt>
+            <dd class="col-sm-9">@Model.Ad</dd>
+            <dt class="col-sm-3">Adres</dt>
+            <dd class="col-sm-9">@Model.Adres</dd>
+            <dt class="col-sm-3">Telefon</dt>
+            <dd class="col-sm-9">@Model.Telefon</dd>
+        </dl>
+        <p class="small text-muted">
+            Kliniğe bağlı hizmet veya hekim varsa silme işlemi yapılmaz; bu durumda kliniği pasif yapabilirsiniz.
+            Çalışma saatleri klinikle birlikte silinir.
+        </p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, sil</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+        </form>
+    </div>
+</div>

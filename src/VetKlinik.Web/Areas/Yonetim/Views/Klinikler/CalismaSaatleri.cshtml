@@ -1,0 +1,64 @@
+@model CalismaSaatleriFormModel
+@{
+    ViewData["Title"] = "Çalışma Saatleri";
+}
+
+<div class="card shadow-sm form-kart">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-1">Çalışma Saatleri</h1>
+        <p class="text-muted mb-4">@Model.KlinikAd — haftalık açılış ve kapanış saatleri. Randevular yalnızca bu saatler içinde alınabilir.</p>
+
+        <form asp-action="CalismaSaatleri" asp-route-id="@Model.KlinikId" method="post" id="calismaSaatleriFormu" novalidate>
+            <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+            <div id="istemciHatalari" class="alert alert-danger d-none" role="alert"></div>
+            <input type="hidden" asp-for="KlinikId" />
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Gün</th>
+                            <th class="text-center">Kapalı</th>
+                            <th>Açılış</th>
+                            <th>Kapanış</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Gunler.Count; i++)
+                        {
+                            var g = Model.Gunler[i];
+                            <tr class="saat-satiri" data-gun-adi="@g.GunAdi">
+                                <td class="fw-semibold">
+                                    @g.GunAdi
+                                    <input type="hidden" asp-for="Gunler[i].Gun" />
+                                </td>
+                                <td class="text-center">
+                                    <input asp-for="Gunler[i].Kapali" class="form-check-input kapali-kutusu" aria-label="@g.GunAdi kapalı" />
+                                </td>
+                                <td>
+                                    <input asp-for="Gunler[i].Acilis" type="time" asp-format="{0:HH:mm}"
+                                           class="form-control form-control-sm saat-girdi acilis" disabled="@g.Kapali" aria-label="@g.GunAdi açılış" />
+                                </td>
+                                <td>
+                                    <input asp-for="Gunler[i].Kapanis" type="time" asp-format="{0:HH:mm}"
+                                           class="form-control form-control-sm saat-girdi kapanis" disabled="@g.Kapali" aria-label="@g.GunAdi kapanış" />
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.KlinikId">Vazgeç</a>
+                <button type="button" class="btn btn-link ms-auto" id="haftaIciniKopyala"
+                        title="Pazartesi saatlerini Salı–Cuma günlerine uygular">Pazartesiyi hafta içine kopyala</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/calisma-saatleri.js" asp-append-version="true"></script>
+}

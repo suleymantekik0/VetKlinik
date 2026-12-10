@@ -1,0 +1,27 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmet Sil";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<div class="card shadow-sm border-danger form-kart">
+    <div class="card-body p-4">
+        <h1 class="h4 text-danger mb-3">Hizmet silinsin mi?</h1>
+        <dl class="row">
+            <dt class="col-sm-3">Hizmet</dt>
+            <dd class="col-sm-9">@Model.Ad</dd>
+            <dt class="col-sm-3">Klinik</dt>
+            <dd class="col-sm-9">@Model.Klinik?.Ad</dd>
+            <dt class="col-sm-3">Süre / Ücret</dt>
+            <dd class="col-sm-9">@Model.SureDakika dk · @Model.Ucret.ToString("C0", tr)</dd>
+        </dl>
+        <p class="small text-muted">
+            Bu hizmete ait randevu varsa silme işlemi yapılmaz; bunun yerine hizmeti pasif yapabilirsiniz.
+            Hekimlerle olan hizmet eşleşmeleri de kaldırılır.
+        </p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, sil</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+        </form>
+    </div>
+</div>

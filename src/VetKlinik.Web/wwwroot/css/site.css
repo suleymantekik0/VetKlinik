@@ -71,3 +71,18 @@ html { font-size: 15px; }
 .footer-vet { background: #0f172a; color: #cbd5e1; }
 .footer-vet a { color: #99f6e4; text-decoration: none; }
 .footer-vet a:hover { text-decoration: underline; }
+
+/* Doğrulama özeti: hata yokken boş kırmızı kutu görünmesin */
+.validation-summary-valid { display: none; }
+.input-validation-error { border-color: var(--bs-form-invalid-border-color); }
+
+/* Yönetim paneli */
+.yonetim-menu .list-group-item.active {
+  background-color: var(--vet-ana);
+  border-color: var(--vet-ana);
+}
+.ozet-kart { border-left: 4px solid var(--vet-ana) !important; color: inherit; }
+.ozet-kart.border-warning { border-left-color: var(--vet-vurgu) !important; }
+a.ozet-kart:hover { box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .1) !important; }
+.ozet-sayi { font-size: 1.9rem; font-weight: 700; color: var(--vet-ana-koyu); line-height: 1.1; }
+.form-kart { max-width: 760px; }

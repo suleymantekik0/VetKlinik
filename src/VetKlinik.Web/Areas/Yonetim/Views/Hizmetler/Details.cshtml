@@ -1,0 +1,49 @@
+@model Hizmet
+@{
+    ViewData["Title"] = Model.Ad;
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">@Model.Ad <partial name="_DurumRozeti" model="Model.Aktif" /></h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Listeye dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Klinik</dt>
+                    <dd class="col-sm-8">
+                        <a asp-controller="Klinikler" asp-action="Details" asp-route-id="@Model.KlinikId">@Model.Klinik?.Ad</a>
+                    </dd>
+                    <dt class="col-sm-4">Süre</dt>
+                    <dd class="col-sm-8">@Model.SureDakika dakika</dd>
+                    <dt class="col-sm-4">Ücret</dt>
+                    <dd class="col-sm-8">@Model.Ucret.ToString("C2", tr)</dd>
+                    <dt class="col-sm-4">Açıklama</dt>
+                    <dd class="col-sm-8 mb-0">@(Model.Aciklama ?? "—")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-semibold">Bu hizmeti verebilen hekimler</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var v in Model.Veterinerler.OrderBy(v => v.Ad))
+                {
+                    <li class="list-group-item">@v.TamAd</li>
+                }
+                @if (Model.Veterinerler.Count == 0)
+                {
+                    <li class="list-group-item text-muted">Henüz hekim atanmamış.</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

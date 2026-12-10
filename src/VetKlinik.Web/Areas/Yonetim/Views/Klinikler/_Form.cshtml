@@ -1,0 +1,34 @@
+@model KlinikFormModel
+
+@* Create ve Edit sayfalarının ortak form alanları *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="row g-3">
+    <div class="col-12">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Adres" class="form-label"></label>
+        <textarea asp-for="Adres" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Adres" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Telefon" class="form-label"></label>
+        <input asp-for="Telefon" class="form-control" placeholder="0264 000 00 00" />
+        <span asp-validation-for="Telefon" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Email" class="form-label"></label> <span class="text-muted small">(isteğe bağlı)</span>
+        <input asp-for="Email" class="form-control" placeholder="info@klinik.com" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <div class="form-check form-switch">
+            <input asp-for="Aktif" class="form-check-input" role="switch" />
+            <label asp-for="Aktif" class="form-check-label"></label>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,79 @@
+@model PanelOzetiViewModel
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+<h1 class="h3 mb-1">Yönetim Paneli</h1>
+<p class="text-muted mb-4">Sistemdeki kayıtların özeti.</p>
+
+<div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+    <div class="col">
+        <a class="card ozet-kart shadow-sm h-100 text-decoration-none" asp-controller="Klinikler" asp-action="Index">
+            <div class="card-body">
+                <div class="ozet-sayi">@Model.KlinikSayisi</div>
+                <div class="text-muted small">Klinik</div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <a class="card ozet-kart shadow-sm h-100 text-decoration-none" asp-controller="Hizmetler" asp-action="Index" asp-route-durum="aktif">
+            <div class="card-body">
+                <div class="ozet-sayi">@Model.AktifHizmetSayisi</div>
+                <div class="text-muted small">Aktif hizmet
+                    @if (Model.PasifHizmetSayisi > 0)
+                    {
+                        <span>(+@Model.PasifHizmetSayisi pasif)</span>
+                    }
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col">
+        <div class="card ozet-kart shadow-sm h-100">
+            <div class="card-body">
+                <div class="ozet-sayi">@Model.VeterinerSayisi</div>
+                <div class="text-muted small">Aktif hekim</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card ozet-kart shadow-sm h-100">
+            <div class="card-body">
+                <div class="ozet-sayi">@Model.UyeSayisi</div>
+                <div class="text-muted small">Üye (hayvan sahibi)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card ozet-kart shadow-sm h-100">
+            <div class="card-body">
+                <div class="ozet-sayi">@Model.EvcilHayvanSayisi</div>
+                <div class="text-muted small">Kayıtlı evcil hayvan</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card ozet-kart shadow-sm h-100 @(Model.BekleyenRandevuSayisi > 0 ? "border-warning" : "")">
+            <div class="card-body">
+                <div class="ozet-sayi">@Model.BekleyenRandevuSayisi</div>
+                <div class="text-muted small">Onay bekleyen randevu</div>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card ozet-kart shadow-sm h-100">
+            <div class="card-body">
+                <div class="ozet-sayi">@Model.BugunkuRandevuSayisi</div>
+                <div class="text-muted small">Bugünkü randevu</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2 class="h6 mb-3">Hızlı işlemler</h2>
+        <a class="btn btn-primary btn-sm me-2 mb-2" asp-controller="Hizmetler" asp-action="Create">+ Yeni Hizmet</a>
+        <a class="btn btn-outline-primary btn-sm me-2 mb-2" asp-controller="Klinikler" asp-action="Create">+ Yeni Klinik</a>
+    </div>
+</div>

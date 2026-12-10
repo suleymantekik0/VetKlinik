@@ -1,0 +1,26 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    var aktifController = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Aktif(string c) => c == aktifController ? "active" : "";
+}
+
+@* Yönetim paneli iç düzeni: solda menü, sağda sayfa içeriği *@
+<div class="row g-4">
+    <aside class="col-lg-3 col-xl-2">
+        <div class="card shadow-sm yonetim-menu">
+            <div class="card-header fw-semibold">Yönetim Paneli</div>
+            <nav class="list-group list-group-flush">
+                <a class="list-group-item list-group-item-action @Aktif("Panel")" asp-controller="Panel" asp-action="Index">&#128202; Özet</a>
+                <a class="list-group-item list-group-item-action @Aktif("Klinikler")" asp-controller="Klinikler" asp-action="Index">&#127973; Klinikler</a>
+                <a class="list-group-item list-group-item-action @Aktif("Hizmetler")" asp-controller="Hizmetler" asp-action="Index">&#129658; Hizmetler</a>
+            </nav>
+        </div>
+    </aside>
+    <div class="col-lg-9 col-xl-10">
+        @RenderBody()
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

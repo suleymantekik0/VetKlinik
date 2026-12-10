@@ -32,7 +32,13 @@
                         <li class="nav-item">
                             <a class="nav-link" href="@Url.Action("Index", "Home", new { area = "" })#iletisim">İletişim</a>
                         </li>
-                        @* Rol bazlı menüler (Yönetim, Randevularım, Evcil Hayvanlarım...) ilgili sayfalar eklendikçe buraya gelecek. *@
+                        @if (User.IsInRole(Roller.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold" asp-area="Yonetim" asp-controller="Panel" asp-action="Index">&#9881; Yönetim</a>
+                            </li>
+                        }
+                        @* Diğer rol menüleri (Randevularım, Evcil Hayvanlarım...) ilgili sayfalar eklendikçe buraya gelecek. *@
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>
