@@ -97,19 +97,11 @@ public class RegisterModel(
             return LocalRedirect(returnUrl);
         }
 
-        // DuplicateUserName ve DuplicateEmail aynı mesaja dönüştüğü için tekrarları ayıkla
-        foreach (var mesaj in sonuc.Errors.Select(HataMesaji).Distinct())
+        // Mesajlar TurkceIdentityHatalari'ndan Türkçe gelir. DuplicateUserName ve DuplicateEmail
+        // aynı mesajı verdiği için tekrarlar ayıklanır.
+        foreach (var mesaj in sonuc.Errors.Select(e => e.Description).Distinct())
             ModelState.AddModelError(string.Empty, mesaj);
 
         return Page();
     }
-
-    /// <summary>Identity'nin İngilizce hata mesajlarından sık görülenleri Türkçeleştirir.</summary>
-    private static string HataMesaji(IdentityError hata) => hata.Code switch
-    {
-        "DuplicateUserName" or "DuplicateEmail" => "Bu e-posta adresiyle kayıtlı bir hesap zaten var.",
-        "InvalidEmail" => "E-posta adresi geçersiz.",
-        "PasswordTooShort" => "Şifre çok kısa.",
-        _ => hata.Description
-    };
 }

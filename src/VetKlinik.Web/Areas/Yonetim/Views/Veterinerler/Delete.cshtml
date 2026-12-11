@@ -1,0 +1,26 @@
+@model Veteriner
+@{
+    ViewData["Title"] = "Hekim Sil";
+}
+
+<div class="card shadow-sm border-danger form-kart">
+    <div class="card-body p-4">
+        <h1 class="h4 text-danger mb-3">Hekim silinsin mi?</h1>
+        <dl class="row">
+            <dt class="col-sm-3">Hekim</dt>
+            <dd class="col-sm-9">@Model.TamAd</dd>
+            <dt class="col-sm-3">Klinik</dt>
+            <dd class="col-sm-9">@Model.Klinik?.Ad</dd>
+            <dt class="col-sm-3">Giriş hesabı</dt>
+            <dd class="col-sm-9">@(Model.Kullanici?.Email ?? "—")</dd>
+        </dl>
+        <p class="small text-muted">
+            Hekimin giriş hesabı, müsaitlik saatleri ve hizmet/uzmanlık eşleşmeleri de silinir.
+            Hekime ait randevu varsa silme işlemi yapılmaz; bu durumda hekimi pasif yapabilirsiniz.
+        </p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, sil</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+        </form>
+    </div>
+</div>

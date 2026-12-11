@@ -1,0 +1,92 @@
+@model VeterinerFormModel
+@{
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+@* Create ve Edit sayfalarının ortak alanları (hesap alanları Create.cshtml içinde) *@
+<input type="hidden" asp-for="Id" />
+
+<div class="row g-3">
+    <div class="col-12">
+        <label asp-for="KlinikId" class="form-label"></label>
+        <select asp-for="KlinikId" asp-items="Model.Klinikler" class="form-select" id="KlinikId">
+            <option value="">— Klinik seçin —</option>
+        </select>
+        <span asp-validation-for="KlinikId" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-3">
+        <label asp-for="Unvan" class="form-label"></label>
+        <input asp-for="Unvan" class="form-control" list="unvanlar" />
+        <datalist id="unvanlar">
+            <option value="Vet. Hek."></option>
+            <option value="Uzm. Vet. Hek."></option>
+            <option value="Dr. Vet. Hek."></option>
+            <option value="Doç. Dr."></option>
+            <option value="Prof. Dr."></option>
+        </datalist>
+        <span asp-validation-for="Unvan" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-4 col-6">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-5 col-6">
+        <label asp-for="Soyad" class="form-label"></label>
+        <input asp-for="Soyad" class="form-control" />
+        <span asp-validation-for="Soyad" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Telefon" class="form-label"></label> <span class="text-muted small">(isteğe bağlı)</span>
+        <input asp-for="Telefon" class="form-control" placeholder="05xx xxx xx xx" />
+        <span asp-validation-for="Telefon" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Biyografi" class="form-label"></label> <span class="text-muted small">(ana sayfada görünür)</span>
+        <textarea asp-for="Biyografi" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Biyografi" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-5">
+        <fieldset>
+            <legend class="form-label fs-6">Uzmanlık Alanları</legend>
+            @if (Model.TumUzmanliklar.Count == 0)
+            {
+                <p class="small text-muted">Önce <a asp-controller="Uzmanliklar" asp-action="Index">uzmanlık alanı</a> ekleyin.</p>
+            }
+            @foreach (var u in Model.TumUzmanliklar)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="UzmanlikIdleri" value="@u.Id"
+                           id="uzmanlik-@u.Id" checked="@Model.UzmanlikIdleri.Contains(u.Id)" />
+                    <label class="form-check-label" for="uzmanlik-@u.Id">@u.Ad</label>
+                </div>
+            }
+        </fieldset>
+    </div>
+    <div class="col-md-7">
+        <fieldset>
+            <legend class="form-label fs-6">Verebildiği Hizmetler</legend>
+            @* Yalnızca seçili kliniğin hizmetleri görünür (hekim-hizmet.js); sunucu da aynı kuralı kontrol eder *@
+            <p class="small text-muted mb-2" id="hizmetYokMesaji">Önce klinik seçin.</p>
+            @foreach (var h in Model.TumHizmetler)
+            {
+                <div class="form-check hizmet-secenegi" data-klinik="@h.KlinikId">
+                    <input class="form-check-input" type="checkbox" name="HizmetIdleri" value="@h.Id"
+                           id="hizmet-@h.Id" checked="@Model.HizmetIdleri.Contains(h.Id)" />
+                    <label class="form-check-label" for="hizmet-@h.Id">
+                        @h.Ad <span class="text-muted small">(@h.SureDakika dk · @h.Ucret.ToString("C0", tr))</span>
+                        @if (!h.Aktif) { <span class="badge text-bg-secondary">pasif</span> }
+                    </label>
+                </div>
+            }
+        </fieldset>
+    </div>
+
+    <div class="col-12">
+        <div class="form-check form-switch">
+            <input asp-for="Aktif" class="form-check-input" role="switch" />
+            <label asp-for="Aktif" class="form-check-label"></label>
+        </div>
+    </div>
+</div>

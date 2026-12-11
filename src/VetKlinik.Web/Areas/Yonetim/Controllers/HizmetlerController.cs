@@ -100,16 +100,6 @@ public class HizmetlerController(IHizmetServisi hizmetServisi, IKlinikServisi kl
         return RedirectToAction(nameof(Index));
     }
 
-    /// <summary>
-    /// Klinik açılır listesi. Yeni kayıtta yalnızca aktif klinikler sunulur;
-    /// düzenleme ve filtrede pasif klinikler de "(pasif)" etiketiyle görünür.
-    /// </summary>
-    private async Task<List<SelectListItem>> KlinikSecenekleriAsync(int? seciliId, bool sadeceAktif = true)
-    {
-        var klinikler = await klinikServisi.ListeleAsync();
-        return klinikler
-            .Where(k => !sadeceAktif || k.Aktif || k.Id == seciliId)
-            .Select(k => new SelectListItem(k.Aktif ? k.Ad : $"{k.Ad} (pasif)", k.Id.ToString(), k.Id == seciliId))
-            .ToList();
-    }
+    private async Task<List<SelectListItem>> KlinikSecenekleriAsync(int? seciliId, bool sadeceAktif = true) =>
+        KlinikSecenekleri(await klinikServisi.ListeleAsync(), seciliId, sadeceAktif);
 }

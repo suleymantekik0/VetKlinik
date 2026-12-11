@@ -1,0 +1,22 @@
+@model UzmanlikListeOgesi
+@{
+    ViewData["Title"] = "Uzmanlık Sil";
+}
+
+<div class="card shadow-sm border-danger form-kart">
+    <div class="card-body p-4">
+        <h1 class="h4 text-danger mb-3">"@Model.Ad" silinsin mi?</h1>
+        @if (Model.VeterinerSayisi > 0)
+        {
+            <p>Bu uzmanlık alanı <strong>@Model.VeterinerSayisi hekime</strong> atanmış. Silinirse bu hekimlerin profilinden kaldırılır; hekim kayıtları etkilenmez.</p>
+        }
+        else
+        {
+            <p>Bu uzmanlık alanı hiçbir hekime atanmamış.</p>
+        }
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, sil</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,49 @@
+@model VeterinerEklemeModel
+@{
+    ViewData["Title"] = "Yeni Hekim";
+}
+
+<div class="card shadow-sm form-kart">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-1">Yeni Hekim</h1>
+        <p class="text-muted small mb-4">
+            Hekim için <strong>Veteriner</strong> rolünde bir giriş hesabı da açılır; hekim bu hesapla
+            kendi randevularını onaylar ve muayene notu girer.
+        </p>
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <h2 class="h6 text-primary">Giriş hesabı</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-12">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="off" placeholder="ad.soyad@klinik.com" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Sifre" class="form-label"></label>
+                    <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Sifre" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="SifreTekrar" class="form-label"></label>
+                    <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="SifreTekrar" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <h2 class="h6 text-primary">Hekim bilgileri</h2>
+            <partial name="_Form" model="Model" />
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/hekim-hizmet.js" asp-append-version="true"></script>
+}

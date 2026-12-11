@@ -29,12 +29,12 @@
         </a>
     </div>
     <div class="col">
-        <div class="card ozet-kart shadow-sm h-100">
+        <a class="card ozet-kart shadow-sm h-100 text-decoration-none" asp-controller="Veterinerler" asp-action="Index" asp-route-durum="aktif">
             <div class="card-body">
                 <div class="ozet-sayi">@Model.VeterinerSayisi</div>
                 <div class="text-muted small">Aktif hekim</div>
             </div>
-        </div>
+        </a>
     </div>
     <div class="col">
         <div class="card ozet-kart shadow-sm h-100">
@@ -74,6 +74,7 @@
     <div class="card-body">
         <h2 class="h6 mb-3">Hızlı işlemler</h2>
         <a class="btn btn-primary btn-sm me-2 mb-2" asp-controller="Hizmetler" asp-action="Create">+ Yeni Hizmet</a>
+        <a class="btn btn-primary btn-sm me-2 mb-2" asp-controller="Veterinerler" asp-action="Create">+ Yeni Hekim</a>
         <a class="btn btn-outline-primary btn-sm me-2 mb-2" asp-controller="Klinikler" asp-action="Create">+ Yeni Klinik</a>
     </div>
 </div>

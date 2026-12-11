@@ -1,0 +1,114 @@
+@model MusaitlikFormModel
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+    var tr = MusaitlikFormModel.Tr;
+    var gunler = MusaitlikFormModel.HaftaPazartesidenBaslar().ToList();
+}
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-1">Müsaitlik Saatleri</h1>
+                <p class="text-muted mb-4">
+                    @Model.VeterinerAd — hayvan sahipleri yalnızca bu aralıklarda randevu alabilir.
+                    Bir güne birden fazla aralık eklenebilir (ör. öğle arası için).
+                </p>
+
+                <form asp-action="Musaitlik" asp-route-id="@Model.VeterinerId" method="post" id="musaitlikFormu" novalidate>
+                    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+                    <div id="istemciHatalari" class="alert alert-danger d-none" role="alert"></div>
+                    <input type="hidden" asp-for="VeterinerId" />
+
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Gün</th>
+                                <th>Başlangıç</th>
+                                <th>Bitiş</th>
+                                <th class="text-end"><span class="visually-hidden">Sil</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="araliklar">
+                            @for (var i = 0; i < Model.Araliklar.Count; i++)
+                            {
+                                var a = Model.Araliklar[i];
+                                <tr class="aralik-satiri">
+                                    <td>
+                                        <select name="Araliklar[@i].Gun" class="form-select form-select-sm gun" aria-label="Gün">
+                                            @foreach (var g in gunler)
+                                            {
+                                                <option value="@((int)g)" selected="@(a.Gun == g)">@tr.DateTimeFormat.GetDayName(g)</option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td><input type="time" name="Araliklar[@i].Baslangic" value="@a.Baslangic?.ToString("HH:mm")" class="form-control form-control-sm baslangic" aria-label="Başlangıç" /></td>
+                                    <td><input type="time" name="Araliklar[@i].Bitis" value="@a.Bitis?.ToString("HH:mm")" class="form-control form-control-sm bitis" aria-label="Bitiş" /></td>
+                                    <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger satir-sil" title="Aralığı sil">&times;</button></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <p id="bosMesaj" class="text-muted small @(Model.Araliklar.Count > 0 ? "d-none" : "")">
+                        Henüz aralık yok. Müsaitlik girilmeyen hekime randevu alınamaz.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-outline-primary" id="aralikEkle">+ Aralık ekle</button>
+                        <button type="button" class="btn btn-outline-secondary" id="klinikSaatleriniKullan"
+                                title="Kliniğin açık olduğu her gün için tüm gün aralığı ekler">Klinik saatlerini kopyala</button>
+                        <span class="flex-grow-1"></span>
+                        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.VeterinerId">Vazgeç</a>
+                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Kliniğin çalışma saatleri</div>
+            <ul class="list-group list-group-flush" id="klinikSaatleri">
+                @foreach (var s in Model.KlinikSaatleri)
+                {
+                    <li class="list-group-item d-flex justify-content-between klinik-saat"
+                        data-gun="@((int)s.Gun)" data-gun-adi="@tr.DateTimeFormat.GetDayName(s.Gun)" data-kapali="@(s.Kapali ? "1" : "0")"
+                        data-acilis="@s.AcilisSaati.ToString("HH:mm")" data-kapanis="@s.KapanisSaati.ToString("HH:mm")">
+                        <span>@tr.DateTimeFormat.GetDayName(s.Gun)</span>
+                        @if (s.Kapali)
+                        {
+                            <span class="text-danger">Kapalı</span>
+                        }
+                        else
+                        {
+                            <span>@s.AcilisSaati.ToString("HH:mm") – @s.KapanisSaati.ToString("HH:mm")</span>
+                        }
+                    </li>
+                }
+            </ul>
+            <div class="card-footer small text-muted">Müsaitlik bu saatlerin dışına taşamaz.</div>
+        </div>
+    </div>
+</div>
+
+@* Yeni satır şablonu: JS __i__ yerine sıra numarasını yazar *@
+<template id="satirSablonu">
+    <tr class="aralik-satiri">
+        <td>
+            <select name="Araliklar[__i__].Gun" class="form-select form-select-sm gun" aria-label="Gün">
+                @foreach (var g in gunler)
+                {
+                    <option value="@((int)g)">@tr.DateTimeFormat.GetDayName(g)</option>
+                }
+            </select>
+        </td>
+        <td><input type="time" name="Araliklar[__i__].Baslangic" class="form-control form-control-sm baslangic" aria-label="Başlangıç" /></td>
+        <td><input type="time" name="Araliklar[__i__].Bitis" class="form-control form-control-sm bitis" aria-label="Bitiş" /></td>
+        <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger satir-sil" title="Aralığı sil">&times;</button></td>
+    </tr>
+</template>
+
+@section Scripts {
+    <script src="~/js/musaitlik.js" asp-append-version="true"></script>
+}

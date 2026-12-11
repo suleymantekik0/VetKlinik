@@ -31,7 +31,8 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
         options.User.RequireUniqueEmail = true;
     })
     .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddErrorDescriber<TurkceIdentityHatalari>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -57,6 +58,8 @@ builder.Services.AddControllersWithViews(options =>
 // İş kuralları servis katmanında: MVC, REST API ve MCP araçları aynı servisleri kullanır
 builder.Services.AddScoped<IKlinikServisi, KlinikServisi>();
 builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
+builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
+builder.Services.AddScoped<IUzmanlikServisi, UzmanlikServisi>();
 
 // Türkçe karakterler (ş, ğ, ı...) HTML çıktısında &#x15F; gibi kodlanmasın
 builder.Services.Configure<WebEncoderOptions>(o =>
