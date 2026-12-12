@@ -1,0 +1,81 @@
+@model EvcilHayvanFormModel
+@{
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+@* Create ve Edit sayfalarının ortak form alanları *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="row g-3">
+    <div class="col-sm-6">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" placeholder="Örn. Pamuk" />
+        <span asp-validation-for="Ad" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Tur" class="form-label"></label>
+        <select asp-for="Tur" asp-items="Html.GetEnumSelectList<HayvanTuru>()" class="form-select">
+            <option value="">— Tür seçin —</option>
+        </select>
+        <span asp-validation-for="Tur" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Irk" class="form-label"></label>
+        <input asp-for="Irk" class="form-control" placeholder="Örn. Tekir, Golden Retriever" />
+        <span asp-validation-for="Irk" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Cinsiyet" class="form-label"></label>
+        <select asp-for="Cinsiyet" asp-items="Html.GetEnumSelectList<Cinsiyet>()" class="form-select"></select>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="DogumTarihi" class="form-label"></label>
+        <input asp-for="DogumTarihi" type="date" asp-format="{0:yyyy-MM-dd}"
+               max="@bugun.ToString("yyyy-MM-dd")" class="form-control" />
+        <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
+        <div class="form-text">Tam bilinmiyorsa tahmini bir tarih girebilirsiniz.</div>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Kilo" class="form-label"></label>
+        <div class="input-group">
+            @* type="text": Türkçe ondalık ayırıcı (virgül) ile girilebilsin diye *@
+            <input asp-for="Kilo" type="text" inputmode="decimal" class="form-control" placeholder="4,5" />
+            <span class="input-group-text">kg</span>
+        </div>
+        <span asp-validation-for="Kilo" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Notlar" class="form-label"></label> <span class="text-muted small">(isteğe bağlı)</span>
+        <textarea asp-for="Notlar" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Notlar" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Fotograf" class="form-label"></label> <span class="text-muted small">(isteğe bağlı)</span>
+        <div class="d-flex align-items-start gap-3">
+            <div class="hayvan-onizleme" id="fotografOnizleme">
+                @if (Model.MevcutFotografYolu is not null)
+                {
+                    <img src="@Model.MevcutFotografYolu" alt="Mevcut fotoğraf" />
+                }
+                else
+                {
+                    <span aria-hidden="true">&#128062;</span>
+                }
+            </div>
+            <div class="flex-grow-1">
+                <input asp-for="Fotograf" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control"
+                       data-onizleme="#fotografOnizleme" data-en-buyuk="@FotografDeposu.EnBuyukBoyut" />
+                <div class="form-text">JPG, PNG veya WEBP; en fazla 2 MB.</div>
+                <span class="text-danger small" id="fotografHata"></span>
+                @if (Model.MevcutFotografYolu is not null)
+                {
+                    <div class="form-check mt-2">
+                        <input asp-for="FotografiKaldir" class="form-check-input" />
+                        <label asp-for="FotografiKaldir" class="form-check-label"></label>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

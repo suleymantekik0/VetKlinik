@@ -86,3 +86,18 @@ html { font-size: 15px; }
 a.ozet-kart:hover { box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .1) !important; }
 .ozet-sayi { font-size: 1.9rem; font-weight: 700; color: var(--vet-ana-koyu); line-height: 1.1; }
 .form-kart { max-width: 760px; }
+
+/* Evcil hayvanlar */
+.hayvan-resim {
+  display: flex; align-items: center; justify-content: center;
+  height: 180px; overflow: hidden; font-size: 4.5rem; text-decoration: none;
+  background: var(--vet-ana-acik);
+  border-top-left-radius: .75rem; border-top-right-radius: .75rem;
+}
+.hayvan-resim img { width: 100%; height: 100%; object-fit: cover; }
+.hayvan-onizleme {
+  flex: 0 0 96px; width: 96px; height: 96px; border-radius: 50%; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--vet-ana-acik); font-size: 2.75rem;
+}
+.hayvan-onizleme img { width: 100%; height: 100%; object-fit: cover; }

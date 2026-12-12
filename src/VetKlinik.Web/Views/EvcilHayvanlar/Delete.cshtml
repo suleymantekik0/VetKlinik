@@ -1,0 +1,26 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = $"{Model.Ad} - Sil";
+}
+
+<div class="card shadow-sm border-danger form-kart mx-auto">
+    <div class="card-body p-4">
+        <h1 class="h4 text-danger mb-3">@Model.Ad silinsin mi?</h1>
+        <dl class="row">
+            <dt class="col-sm-3">Tür / Irk</dt>
+            <dd class="col-sm-9">@Model.Tur.GorunenAd() · @Model.Irk</dd>
+            <dt class="col-sm-3">Doğum Tarihi</dt>
+            <dd class="col-sm-9">@Model.DogumTarihi.ToString("dd.MM.yyyy")</dd>
+            <dt class="col-sm-3">Aşı kaydı</dt>
+            <dd class="col-sm-9">@Model.AsiKayitlari.Count</dd>
+        </dl>
+        <div class="alert alert-warning small">
+            Hayvanla birlikte <strong>aşı geçmişi ve geçmiş randevu kayıtları da silinir</strong>; bu işlem geri alınamaz.
+            Yaklaşan (bekleyen veya onaylı) randevusu varsa silme işlemi yapılmaz.
+        </div>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, sil</button>
+            <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Vazgeç</a>
+        </form>
+    </div>
+</div>

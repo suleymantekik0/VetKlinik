@@ -1,0 +1,185 @@
+@model EvcilHayvanDetayViewModel
+@{
+    var h = Model.Hayvan;
+    ViewData["Title"] = h.Ad;
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+    var asilar = h.AsiKayitlari.OrderByDescending(a => a.YapilmaTarihi).ThenByDescending(a => a.Id).ToList();
+    // Her aşının en son kaydı: "sonraki doz" uyarısı yalnızca bunlar için gösterilir
+    var sonKayitIdleri = asilar
+        .GroupBy(a => a.AsiAdi.Trim().ToLowerInvariant())
+        .Select(g => g.First().Id)
+        .ToHashSet();
+    var asiOnerileri = new[] { "Karma", "Kuduz", "Lösemi (FeLV)", "Bronşin", "Corona", "Lyme", "İç Parazit", "Dış Parazit" };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <div class="hayvan-onizleme">
+            @if (h.FotografYolu is not null)
+            {
+                <img src="@h.FotografYolu" alt="@h.Ad" />
+            }
+            else
+            {
+                <span aria-hidden="true">@h.Tur.Ikon()</span>
+            }
+        </div>
+        <div>
+            <h1 class="h3 mb-0">@h.Ad</h1>
+            <div class="text-muted">@h.Tur.GorunenAd() · @h.Irk</div>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@h.Id">Düzenle</a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Tüm hayvanlarım</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Bilgiler</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-5">Yaş</dt>
+                    <dd class="col-7">@EvcilHayvanDetayViewModel.YasMetni(h.DogumTarihi)</dd>
+                    <dt class="col-5">Doğum</dt>
+                    <dd class="col-7">@h.DogumTarihi.ToString("dd MMMM yyyy", tr)</dd>
+                    <dt class="col-5">Cinsiyet</dt>
+                    <dd class="col-7">@h.Cinsiyet.GorunenAd()</dd>
+                    <dt class="col-5">Kilo</dt>
+                    <dd class="col-7">@h.Kilo.ToString("0.##", tr) kg</dd>
+                    <dt class="col-5">Notlar</dt>
+                    <dd class="col-7 mb-0" style="white-space: pre-line">@(h.Notlar ?? "—")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8" id="asilar">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-semibold d-flex justify-content-between">
+                <span>&#128137; Aşı Geçmişi</span>
+                <span class="text-muted fw-normal small">@asilar.Count kayıt</span>
+            </div>
+            @if (asilar.Count == 0)
+            {
+                <div class="card-body text-muted">Henüz aşı kaydı yok. Aşağıdaki formdan ekleyebilirsiniz.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Aşı</th>
+                                <th>Yapıldığı Tarih</th>
+                                <th>Sonraki Doz</th>
+                                <th class="d-none d-md-table-cell">Kaynak</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in asilar)
+                            {
+                                var guncel = sonKayitIdleri.Contains(a.Id);
+                                <tr class="@(guncel ? "" : "text-muted")">
+                                    <td>
+                                        <span class="fw-semibold">@a.AsiAdi</span>
+                                        @if (!string.IsNullOrWhiteSpace(a.Notlar))
+                                        {
+                                            <div class="small text-muted">@a.Notlar</div>
+                                        }
+                                    </td>
+                                    <td class="text-nowrap">@a.YapilmaTarihi.ToString("dd.MM.yyyy")</td>
+                                    <td class="text-nowrap">
+                                        @if (a.SonrakiDozTarihi is DateOnly sonraki)
+                                        {
+                                            @sonraki.ToString("dd.MM.yyyy")
+                                            if (guncel && sonraki < bugun)
+                                            {
+                                                <span class="badge text-bg-danger ms-1">Gecikti</span>
+                                            }
+                                            else if (guncel && sonraki.DayNumber - bugun.DayNumber <= 30)
+                                            {
+                                                <span class="badge text-bg-warning ms-1">Yaklaşıyor</span>
+                                            }
+                                            else if (!guncel)
+                                            {
+                                                <span class="badge text-bg-light border ms-1" title="Bu aşı sonradan tekrar yapıldı">Yapıldı</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span>—</span>
+                                        }
+                                    </td>
+                                    <td class="d-none d-md-table-cell small">
+                                        @(a.Veteriner is not null ? a.Veteriner.TamAd : "Sahibi tarafından girildi")
+                                    </td>
+                                    <td class="text-end">
+                                        @if (a.VeterinerId is null)
+                                        {
+                                            <form asp-action="AsiSil" asp-route-id="@a.Id" asp-route-hayvanId="@h.Id" method="post"
+                                                  data-onay="@a.AsiAdi aşı kaydı silinsin mi?">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Aşı kaydı ekle</div>
+            <div class="card-body">
+                <p class="small text-muted">
+                    Başka bir klinikte yapılan aşıları da buraya girerek takvimi tek yerden takip edebilirsiniz.
+                </p>
+                <form asp-action="AsiEkle" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    <input type="hidden" asp-for="YeniAsi.EvcilHayvanId" />
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label asp-for="YeniAsi.AsiAdi" class="form-label"></label>
+                            <input asp-for="YeniAsi.AsiAdi" class="form-control" list="asiOnerileri" placeholder="Örn. Kuduz" />
+                            <datalist id="asiOnerileri">
+                                @foreach (var ad in asiOnerileri)
+                                {
+                                    <option value="@ad"></option>
+                                }
+                            </datalist>
+                            <span asp-validation-for="YeniAsi.AsiAdi" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6 col-md-4">
+                            <label asp-for="YeniAsi.YapilmaTarihi" class="form-label"></label>
+                            <input asp-for="YeniAsi.YapilmaTarihi" type="date" asp-format="{0:yyyy-MM-dd}"
+                                   min="@h.DogumTarihi.ToString("yyyy-MM-dd")" max="@bugun.ToString("yyyy-MM-dd")" class="form-control" />
+                            <span asp-validation-for="YeniAsi.YapilmaTarihi" class="text-danger small"></span>
+                        </div>
+                        <div class="col-sm-6 col-md-4">
+                            <label asp-for="YeniAsi.SonrakiDozTarihi" class="form-label"></label>
+                            <input asp-for="YeniAsi.SonrakiDozTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                            <span asp-validation-for="YeniAsi.SonrakiDozTarihi" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="YeniAsi.Notlar" class="form-label"></label> <span class="text-muted small">(isteğe bağlı)</span>
+                            <input asp-for="YeniAsi.Notlar" class="form-control" placeholder="Örn. Seri no, uygulayan klinik" />
+                            <span asp-validation-for="YeniAsi.Notlar" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3">Aşıyı ekle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

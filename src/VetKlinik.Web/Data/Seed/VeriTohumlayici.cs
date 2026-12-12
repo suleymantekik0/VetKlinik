@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Models;
 using VetKlinik.Web.Models.Entities;
+using VetKlinik.Web.Models.Enums;
 
 namespace VetKlinik.Web.Data.Seed;
 
@@ -32,7 +33,37 @@ public static class VeriTohumlayici
         var adminSifre = config["AdminHesabi:Sifre"] ?? throw new InvalidOperationException("AdminHesabi:Sifre tanımlı değil.");
         await KullaniciOlusturAsync(userManager, adminEmail, adminSifre, "Sistem", "Yöneticisi", Roller.Admin);
 
-        // 3) Örnek veri (yalnızca ilk çalıştırmada)
+        // 3) Örnek üye ve evcil hayvanları (hesabın hiç hayvanı yoksa eklenir; mevcut veritabanında da çalışır)
+        var uyeSifre = config["OrnekVeri:UyeSifre"] ?? "sau";
+        var uye = await KullaniciOlusturAsync(userManager, "uye@patiklinik.local", uyeSifre, "Zeynep", "Kaya", Roller.Uye);
+        if (!await db.EvcilHayvanlar.AnyAsync(h => h.SahipId == uye.Id))
+        {
+            var bugun = DateOnly.FromDateTime(DateTime.Today);
+            db.EvcilHayvanlar.AddRange(
+                new EvcilHayvan
+                {
+                    SahipId = uye.Id, Ad = "Pamuk", Tur = HayvanTuru.Kedi, Irk = "Van Kedisi",
+                    Cinsiyet = Cinsiyet.Disi, DogumTarihi = bugun.AddYears(-3).AddMonths(-2), Kilo = 4.2m,
+                    AsiKayitlari =
+                    {
+                        new AsiKaydi { AsiAdi = "Karma", YapilmaTarihi = bugun.AddMonths(-11), SonrakiDozTarihi = bugun.AddDays(20) },
+                        new AsiKaydi { AsiAdi = "Kuduz", YapilmaTarihi = bugun.AddMonths(-4), SonrakiDozTarihi = bugun.AddMonths(8) }
+                    }
+                },
+                new EvcilHayvan
+                {
+                    SahipId = uye.Id, Ad = "Karabaş", Tur = HayvanTuru.Kopek, Irk = "Kangal",
+                    Cinsiyet = Cinsiyet.Erkek, DogumTarihi = bugun.AddYears(-5), Kilo = 48.5m,
+                    Notlar = "Tavuk proteinine alerjisi var.",
+                    AsiKayitlari =
+                    {
+                        new AsiKaydi { AsiAdi = "Kuduz", YapilmaTarihi = bugun.AddMonths(-13), SonrakiDozTarihi = bugun.AddMonths(-1) }
+                    }
+                });
+            await db.SaveChangesAsync();
+        }
+
+        // 4) Örnek klinik verisi (yalnızca ilk çalıştırmada)
         if (await db.Klinikler.AnyAsync()) return;
 
         var klinik = new Klinik

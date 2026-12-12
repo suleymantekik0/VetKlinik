@@ -1,0 +1,67 @@
+@model List<EvcilHayvanListeOgesi>
+@{
+    ViewData["Title"] = "Evcil Hayvanlarım";
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h3 mb-0">Evcil Hayvanlarım</h1>
+    <a class="btn btn-primary" asp-action="Create">+ Yeni Evcil Hayvan</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card shadow-sm text-center py-5">
+        <div class="card-body">
+            <div class="display-4 mb-3">&#128062;</div>
+            <p class="lead mb-1">Henüz evcil hayvan eklemediniz.</p>
+            <p class="text-muted">Randevu alabilmek için önce dostunuzu kaydedin.</p>
+            <a class="btn btn-primary" asp-action="Create">İlk evcil hayvanımı ekle</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+        @foreach (var h in Model)
+        {
+            (string Renk, string Metin)? asiDurumu = h.SiradakiAsiTarihi switch
+            {
+                null => null,
+                DateOnly t when t < bugun => ("text-bg-danger", $"{h.SiradakiAsiAdi} aşısı gecikti ({t:dd.MM.yyyy})"),
+                DateOnly t when t.DayNumber - bugun.DayNumber <= 30 => ("text-bg-warning", $"{h.SiradakiAsiAdi}: {t:dd.MM.yyyy}"),
+                DateOnly t => ("text-bg-light border", $"Sıradaki aşı: {t:dd.MM.yyyy}")
+            };
+            <div class="col">
+                <div class="card h-100 shadow-sm kart-hover">
+                    <a asp-action="Details" asp-route-id="@h.Id" class="hayvan-resim" aria-label="@h.Ad ayrıntıları">
+                        @if (h.FotografYolu is not null)
+                        {
+                            <img src="@h.FotografYolu" alt="@h.Ad" />
+                        }
+                        else
+                        {
+                            <span aria-hidden="true">@h.Tur.Ikon()</span>
+                        }
+                    </a>
+                    <div class="card-body">
+                        <h2 class="h5 card-title mb-1">
+                            <a class="stretched-link text-decoration-none" asp-action="Details" asp-route-id="@h.Id">@h.Ad</a>
+                        </h2>
+                        <div class="text-muted small mb-2">
+                            @h.Tur.GorunenAd() · @h.Irk · @EvcilHayvanDetayViewModel.YasMetni(h.DogumTarihi)
+                        </div>
+                        @if (asiDurumu is { } durum)
+                        {
+                            <span class="badge @durum.Renk">&#128137; @durum.Metin</span>
+                        }
+                    </div>
+                    <div class="card-footer bg-transparent d-flex justify-content-between small text-muted">
+                        <span>@h.AsiSayisi aşı kaydı</span>
+                        <span>@h.RandevuSayisi randevu</span>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

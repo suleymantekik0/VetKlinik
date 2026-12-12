@@ -1,0 +1,23 @@
+@model EvcilHayvanFormModel
+@{
+    ViewData["Title"] = "Yeni Evcil Hayvan";
+}
+
+<div class="card shadow-sm form-kart mx-auto">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-4">Yeni Evcil Hayvan</h1>
+        @* Fotoğraf yüklemesi için multipart/form-data gerekir *@
+        <form asp-action="Create" method="post" enctype="multipart/form-data">
+            <partial name="_Form" model="Model" />
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/fotograf-onizleme.js" asp-append-version="true"></script>
+}

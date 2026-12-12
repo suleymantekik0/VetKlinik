@@ -38,7 +38,13 @@
                                 <a class="nav-link fw-semibold" asp-area="Yonetim" asp-controller="Panel" asp-action="Index">&#9881; Yönetim</a>
                             </li>
                         }
-                        @* Diğer rol menüleri (Randevularım, Evcil Hayvanlarım...) ilgili sayfalar eklendikçe buraya gelecek. *@
+                        @if (User.IsInRole(Roller.Uye))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">&#128062; Evcil Hayvanlarım</a>
+                            </li>
+                        }
+                        @* Diğer rol menüleri (Randevularım, Hekim paneli...) ilgili sayfalar eklendikçe buraya gelecek. *@
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>

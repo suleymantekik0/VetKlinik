@@ -37,6 +37,7 @@ Uygulama ilk açılışta veritabanını oluşturur (migration), rolleri, admin 
 | Admin | B221210026@sakarya.edu.tr | sau |
 | Veteriner | ayse.yilmaz@patiklinik.local | sau |
 | Veteriner | mehmet.demir@patiklinik.local | sau |
+| Üye (örnek hayvan sahibi) | uye@patiklinik.local | sau |
 
 ## Veritabanı Modeli
 
