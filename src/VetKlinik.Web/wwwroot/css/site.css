@@ -101,3 +101,13 @@ a.ozet-kart:hover { box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .1) !important; }
   background: var(--vet-ana-acik); font-size: 2.75rem;
 }
 .hayvan-onizleme img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Randevu */
+.saat-listesi { display: flex; flex-wrap: wrap; gap: .5rem; min-height: 2.25rem; align-items: center; }
+.saat-listesi .btn { min-width: 4.5rem; }
+.randevu-kart { border-left: 4px solid var(--vet-ana) !important; }
+.randevu-tarih {
+  flex: 0 0 64px; border-radius: .5rem; padding: .4rem 0;
+  background: var(--vet-ana-acik); color: var(--vet-ana-koyu); line-height: 1.1;
+}
+.randevu-tarih .gun { font-size: 1.6rem; font-weight: 700; }

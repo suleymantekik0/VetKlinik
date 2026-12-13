@@ -21,6 +21,11 @@
                 <a class="btn btn-light btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Hemen Üye Ol</a>
                 <a class="btn btn-outline-light btn-lg" asp-area="Identity" asp-page="/Account/Login">Giriş Yap</a>
             }
+            else if (User.IsInRole(Roller.Uye))
+            {
+                <a class="btn btn-light btn-lg me-2" asp-controller="Randevular" asp-action="Al">Randevu Al</a>
+                <a class="btn btn-outline-light btn-lg" asp-controller="Randevular" asp-action="Index">Randevularım</a>
+            }
         </div>
         <div class="col-lg-5 d-none d-lg-block text-center hero-ikon">&#128062;</div>
     </div>

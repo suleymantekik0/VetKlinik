@@ -61,6 +61,7 @@ builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
 builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 builder.Services.AddScoped<IUzmanlikServisi, UzmanlikServisi>();
 builder.Services.AddScoped<IEvcilHayvanServisi, EvcilHayvanServisi>();
+builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
 builder.Services.AddSingleton<IFotografDeposu, FotografDeposu>();
 
 // Türkçe karakterler (ş, ğ, ı...) HTML çıktısında &#x15F; gibi kodlanmasın
