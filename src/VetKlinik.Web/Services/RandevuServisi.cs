@@ -22,6 +22,27 @@ public record RandevuListeOgesi(
     DateTime Baslangic, DateTime Bitis, decimal Ucret, RandevuDurumu Durum,
     string? SahipNotu, string? RedNedeni, bool IptalEdilebilir);
 
+/// <summary>Yönetim ve hekim ekranlarındaki randevu satırı (sahip iletişim bilgileriyle).</summary>
+public record RandevuYonetimOgesi(
+    int Id, DateTime Baslangic, DateTime Bitis, RandevuDurumu Durum,
+    string HizmetAd, int HekimId, string HekimAd,
+    string HayvanAd, HayvanTuru HayvanTur, string HayvanIrk,
+    string SahipAd, string? SahipEmail, string? SahipTelefon,
+    decimal Ucret, string? SahipNotu, string? RedNedeni, DateTime OlusturmaTarihi)
+{
+    /// <summary>Bekleyen ve zamanı henüz gelmemiş randevu onaylanabilir ya da reddedilebilir.</summary>
+    public bool KararBekliyor => Durum == RandevuDurumu.Bekliyor && Baslangic > DateTime.Now;
+    /// <summary>Onaylanmış ve zamanı gelmemiş randevuyu klinik iptal edebilir.</summary>
+    public bool KlinikIptalEdebilir => Durum == RandevuDurumu.Onaylandi && Baslangic > DateTime.Now;
+    /// <summary>Zamanı geçtiği halde kimsenin karar vermediği talep.</summary>
+    public bool SuresiGecti => Durum == RandevuDurumu.Bekliyor && Baslangic <= DateTime.Now;
+}
+
+/// <summary>Yönetim/hekim randevu listesi filtreleri. Boş bırakılan alan filtrelenmez.</summary>
+public record RandevuFiltresi(
+    RandevuDurumu? Durum = null, int? VeterinerId = null,
+    DateOnly? Baslangic = null, DateOnly? Bitis = null, string? Arama = null);
+
 public interface IRandevuServisi
 {
     /// <summary>Randevu alınabilen hizmetler: hizmet ve kliniği aktif, en az bir aktif hekimi olanlar.</summary>
@@ -37,6 +58,16 @@ public interface IRandevuServisi
     Task<IslemSonucu<int>> OlusturAsync(RandevuGirdisi girdi, string sahipId);
     Task<List<RandevuListeOgesi>> UyeRandevulariAsync(string sahipId);
     Task<IslemSonucu> UyeIptalEtAsync(int randevuId, string sahipId);
+
+    // ---- Yönetim ve hekim işlemleri ----
+    // hekimId verilirse işlem yalnızca o hekimin randevusunda yapılır (hekim paneli);
+    // null ise yönetici tüm randevularda işlem yapabilir.
+
+    Task<List<RandevuYonetimOgesi>> ListeleAsync(RandevuFiltresi filtre);
+    Task<int> BekleyenSayisiAsync(int? hekimId = null);
+    Task<IslemSonucu> OnaylaAsync(int randevuId, int? hekimId = null);
+    /// <summary>Bekleyen talebi reddeder ya da onaylı randevuyu klinik adına iptal eder; neden zorunludur.</summary>
+    Task<IslemSonucu> ReddetAsync(int randevuId, string neden, int? hekimId = null);
 }
 
 public class RandevuServisi(ApplicationDbContext db) : IRandevuServisi
@@ -218,6 +249,104 @@ public class RandevuServisi(ApplicationDbContext db) : IRandevuServisi
         await db.SaveChangesAsync();
         return IslemSonucu.Tamam();
     }
+
+    public async Task<List<RandevuYonetimOgesi>> ListeleAsync(RandevuFiltresi filtre)
+    {
+        var sorgu = db.Randevular.AsNoTracking().AsQueryable();
+
+        if (filtre.Durum is RandevuDurumu durum)
+            sorgu = sorgu.Where(r => r.Durum == durum);
+        if (filtre.VeterinerId is int hekimId)
+            sorgu = sorgu.Where(r => r.VeterinerId == hekimId);
+        if (filtre.Baslangic is DateOnly bas)
+        {
+            var basZamani = bas.ToDateTime(TimeOnly.MinValue);
+            sorgu = sorgu.Where(r => r.BaslangicZamani >= basZamani);
+        }
+        if (filtre.Bitis is DateOnly bit)
+        {
+            var bitZamani = bit.AddDays(1).ToDateTime(TimeOnly.MinValue); // bitiş günü dahil
+            sorgu = sorgu.Where(r => r.BaslangicZamani < bitZamani);
+        }
+        if (!string.IsNullOrWhiteSpace(filtre.Arama))
+        {
+            var aranan = filtre.Arama.Trim().ToLowerInvariant(); // SQLite lower() ile uyumlu olsun diye kültürden bağımsız
+            sorgu = sorgu.Where(r =>
+                r.EvcilHayvan!.Ad.ToLower().Contains(aranan) ||
+                (r.EvcilHayvan.Sahip!.Ad + " " + r.EvcilHayvan.Sahip.Soyad).ToLower().Contains(aranan) ||
+                r.EvcilHayvan.Sahip.Email!.ToLower().Contains(aranan));
+        }
+
+        return await sorgu
+            .OrderBy(r => r.BaslangicZamani)
+            .Select(r => new RandevuYonetimOgesi(
+                r.Id, r.BaslangicZamani, r.BitisZamani, r.Durum,
+                r.Hizmet!.Ad, r.VeterinerId, r.Veteriner!.Unvan + " " + r.Veteriner.Ad + " " + r.Veteriner.Soyad,
+                r.EvcilHayvan!.Ad, r.EvcilHayvan.Tur, r.EvcilHayvan.Irk,
+                r.EvcilHayvan.Sahip!.Ad + " " + r.EvcilHayvan.Sahip.Soyad,
+                r.EvcilHayvan.Sahip.Email, r.EvcilHayvan.Sahip.PhoneNumber,
+                r.Ucret, r.SahipNotu, r.RedNedeni, r.OlusturmaTarihi))
+            .ToListAsync();
+    }
+
+    public Task<int> BekleyenSayisiAsync(int? hekimId = null)
+    {
+        var simdi = DateTime.Now;
+        return db.Randevular.CountAsync(r =>
+            r.Durum == RandevuDurumu.Bekliyor && r.BaslangicZamani > simdi &&
+            (hekimId == null || r.VeterinerId == hekimId));
+    }
+
+    public async Task<IslemSonucu> OnaylaAsync(int randevuId, int? hekimId = null)
+    {
+        var randevu = await YetkiliRandevuAsync(randevuId, hekimId);
+        if (randevu is null)
+            return IslemSonucu.Basarisiz("Randevu bulunamadı.");
+
+        if (randevu.Durum != RandevuDurumu.Bekliyor)
+            return IslemSonucu.Basarisiz($"Yalnızca bekleyen randevular onaylanabilir (bu randevu: {randevu.Durum.GorunenAd()}).");
+        if (randevu.BaslangicZamani <= DateTime.Now)
+            return IslemSonucu.Basarisiz("Randevu saati geçtiği için onaylanamaz.");
+
+        randevu.Durum = RandevuDurumu.Onaylandi;
+        randevu.RedNedeni = null;
+        await db.SaveChangesAsync();
+        return IslemSonucu.Tamam();
+    }
+
+    public async Task<IslemSonucu> ReddetAsync(int randevuId, string neden, int? hekimId = null)
+    {
+        neden = neden?.Trim() ?? string.Empty;
+        if (neden.Length == 0)
+            return IslemSonucu.Basarisiz("Ret veya iptal nedeni yazılmalıdır; bu not hayvan sahibine gösterilir.");
+        if (neden.Length > 500)
+            return IslemSonucu.Basarisiz("Neden en fazla 500 karakter olabilir.");
+
+        var randevu = await YetkiliRandevuAsync(randevuId, hekimId);
+        if (randevu is null)
+            return IslemSonucu.Basarisiz("Randevu bulunamadı.");
+
+        // Bekleyen talep reddedilir, onaylı randevu iptal edilir; diğer durumlar kesinleşmiştir.
+        // Saati geçmiş bekleyen talep de reddedilebilir (listeden temizlemek için).
+        RandevuDurumu? yeniDurum = randevu.Durum switch
+        {
+            RandevuDurumu.Bekliyor => RandevuDurumu.Reddedildi,
+            RandevuDurumu.Onaylandi => RandevuDurumu.IptalEdildi,
+            _ => null
+        };
+        if (yeniDurum is null)
+            return IslemSonucu.Basarisiz($"Bu randevu zaten \"{randevu.Durum.GorunenAd()}\" durumunda.");
+        if (randevu.Durum == RandevuDurumu.Onaylandi && randevu.BaslangicZamani <= DateTime.Now)
+            return IslemSonucu.Basarisiz("Saati geçmiş onaylı randevu iptal edilemez.");
+
+        randevu.Durum = yeniDurum.Value;
+        randevu.RedNedeni = neden;
+        await db.SaveChangesAsync();
+        return IslemSonucu.Tamam();
+    }
+
+    private Task<Randevu?> YetkiliRandevuAsync(int randevuId, int? hekimId) =>
+        db.Randevular.FirstOrDefaultAsync(r => r.Id == randevuId && (hekimId == null || r.VeterinerId == hekimId));
 
     private static TimeOnly Enbuyuk(TimeOnly a, TimeOnly b) => a > b ? a : b;
     private static TimeOnly Enkucuk(TimeOnly a, TimeOnly b) => a < b ? a : b;

@@ -1,0 +1,55 @@
+@model RandevuListeViewModel
+@{
+    ViewData["Title"] = "Randevular";
+    // Değer olarak enum adı gönderilir (?durum=Bekliyor); adres çubuğunda okunur kalır
+    var durumlar = Enum.GetValues<RandevuDurumu>()
+        .Select(d => new SelectListItem(d.GorunenAd(), d.ToString(), d == Model.Durum))
+        .ToList();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Randevular</h1>
+    <a class="btn @(Model.Durum == RandevuDurumu.Bekliyor ? "btn-warning" : "btn-outline-warning")"
+       asp-action="Index" asp-route-durum="Bekliyor">
+        Onay bekleyenler <span class="badge text-bg-light ms-1">@Model.BekleyenSayisi</span>
+    </a>
+</div>
+
+@* Filtreler GET ile gönderilir; adres çubuğunda kalır, işlemden sonra aynı listeye dönülür *@
+<form method="get" asp-action="Index" class="card card-body shadow-sm mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label for="arama" class="form-label small mb-1">Ara</label>
+            <input type="search" id="arama" name="arama" value="@Model.Arama" class="form-control" placeholder="Hayvan, sahip veya e-posta" />
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label for="durum" class="form-label small mb-1">Durum</label>
+            <select id="durum" name="durum" class="form-select" asp-items="durumlar">
+                <option value="">Tümü</option>
+            </select>
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label for="veterinerId" class="form-label small mb-1">Hekim</label>
+            <select id="veterinerId" name="veterinerId" class="form-select" asp-items="Model.Hekimler">
+                <option value="">Tümü</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label for="baslangic" class="form-label small mb-1">Başlangıç</label>
+            <input type="date" id="baslangic" name="baslangic" value="@Model.Baslangic?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-6 col-md-2">
+            <label for="bitis" class="form-label small mb-1">Bitiş</label>
+            <input type="date" id="bitis" name="bitis" value="@Model.Bitis?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-1 d-grid">
+            <button type="submit" class="btn btn-outline-primary">Filtrele</button>
+        </div>
+    </div>
+    <div class="small mt-2">
+        <a asp-action="Index" asp-route-tumu="1">Tüm randevular (geçmiş dahil)</a>
+    </div>
+</form>
+
+<partial name="_RandevuTablosu" model="Model.Tablo" />
+<partial name="_RandevuRetModal" />

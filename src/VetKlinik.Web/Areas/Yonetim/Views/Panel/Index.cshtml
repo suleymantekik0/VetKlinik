@@ -53,20 +53,22 @@
         </div>
     </div>
     <div class="col">
-        <div class="card ozet-kart shadow-sm h-100 @(Model.BekleyenRandevuSayisi > 0 ? "border-warning" : "")">
+        <a class="card ozet-kart shadow-sm h-100 text-decoration-none @(Model.BekleyenRandevuSayisi > 0 ? "border-warning" : "")"
+           asp-controller="Randevular" asp-action="Index" asp-route-durum="Bekliyor">
             <div class="card-body">
                 <div class="ozet-sayi">@Model.BekleyenRandevuSayisi</div>
                 <div class="text-muted small">Onay bekleyen randevu</div>
             </div>
-        </div>
+        </a>
     </div>
     <div class="col">
-        <div class="card ozet-kart shadow-sm h-100">
+        <a class="card ozet-kart shadow-sm h-100 text-decoration-none" asp-controller="Randevular" asp-action="Index"
+           asp-route-baslangic="@DateTime.Today.ToString("yyyy-MM-dd")" asp-route-bitis="@DateTime.Today.ToString("yyyy-MM-dd")">
             <div class="card-body">
                 <div class="ozet-sayi">@Model.BugunkuRandevuSayisi</div>
                 <div class="text-muted small">Bugünkü randevu</div>
             </div>
-        </div>
+        </a>
     </div>
 </div>
 

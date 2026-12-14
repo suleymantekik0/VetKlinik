@@ -32,6 +32,8 @@ public interface IVeterinerServisi
     Task<IslemSonucu> GuncelleAsync(VeterinerGirdisi girdi);
     Task<IslemSonucu> SilAsync(int id);
     Task<IslemSonucu> MusaitlikleriKaydetAsync(int veterinerId, IReadOnlyList<MusaitlikGirdisi> araliklar);
+    /// <summary>Giriş yapan Veteriner rolündeki kullanıcının hekim kaydı (hesap bağlı değilse null).</summary>
+    Task<Veteriner?> KullaniciyaGoreGetirAsync(string kullaniciId);
 }
 
 public class VeterinerServisi(ApplicationDbContext db, UserManager<ApplicationUser> userManager) : IVeterinerServisi
@@ -64,6 +66,11 @@ public class VeterinerServisi(ApplicationDbContext db, UserManager<ApplicationUs
                 v.Musaitlikler.Select(m => m.Gun).Distinct().Count()))
             .ToListAsync();
     }
+
+    public Task<Veteriner?> KullaniciyaGoreGetirAsync(string kullaniciId) =>
+        db.Veterinerler.AsNoTracking()
+            .Include(v => v.Klinik)
+            .FirstOrDefaultAsync(v => v.KullaniciId == kullaniciId);
 
     public Task<Veteriner?> GetirAsync(int id) =>
         db.Veterinerler.AsNoTracking()

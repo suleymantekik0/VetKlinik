@@ -1,0 +1,24 @@
+@* Ret/iptal nedeni için ortak pencere (sayfada bir kez). Hangi randevu için açıldığını randevu-islem.js doldurur. *@
+<div class="modal fade" id="retModal" tabindex="-1" aria-labelledby="retModalBaslik" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" class="modal-content" id="retFormu">
+            @Html.AntiForgeryToken()
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="retModalBaslik">Talebi reddet</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-2" id="retOzet"></p>
+                <label for="retNeden" class="form-label">Neden <span class="text-danger">*</span></label>
+                <textarea id="retNeden" name="neden" class="form-control" rows="3" maxlength="500" required
+                          placeholder="Örn. Hekim o saatte ameliyatta; 14:00 için yeniden talep oluşturabilirsiniz."></textarea>
+                <div class="form-text">Bu not hayvan sahibine "Randevularım" sayfasında gösterilir.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="submit" class="btn btn-danger">Onayla ve gönder</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script src="~/js/randevu-islem.js" asp-append-version="true"></script>

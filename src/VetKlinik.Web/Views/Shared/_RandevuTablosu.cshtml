@@ -1,0 +1,96 @@
+@model RandevuTablosuModel
+@{
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+@if (Model.Randevular.Count == 0)
+{
+    <div class="alert alert-info mb-0">@Model.BosMesaj</div>
+    return;
+}
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Zaman</th>
+                    <th>Hayvan / Sahip</th>
+                    <th>Hizmet</th>
+                    @if (Model.HekimSutunu)
+                    {
+                        <th class="d-none d-lg-table-cell">Hekim</th>
+                    }
+                    <th>Durum</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Randevular)
+                {
+                    var ozet = $"{r.Baslangic:dd.MM.yyyy HH:mm} · {r.HayvanAd} · {r.HizmetAd}";
+                    <tr class="@(r.KararBekliyor ? "table-warning" : "")">
+                        <td class="text-nowrap">
+                            <div class="fw-semibold">@r.Baslangic.ToString("dd MMM yyyy", tr)</div>
+                            <div class="small">@r.Baslangic.ToString("ddd", tr) @r.Baslangic.ToString("HH:mm")–@r.Bitis.ToString("HH:mm")</div>
+                        </td>
+                        <td>
+                            <div>@r.HayvanTur.Ikon() <span class="fw-semibold">@r.HayvanAd</span> <span class="small text-muted">(@r.HayvanTur.GorunenAd(), @r.HayvanIrk)</span></div>
+                            <div class="small text-muted">
+                                @r.SahipAd
+                                @if (r.SahipTelefon is not null) { <span>· <a href="tel:@r.SahipTelefon">@r.SahipTelefon</a></span> }
+                                @if (r.SahipEmail is not null) { <span class="d-none d-xl-inline">· <a href="mailto:@r.SahipEmail">@r.SahipEmail</a></span> }
+                            </div>
+                            @if (r.SahipNotu is not null)
+                            {
+                                <div class="small fst-italic">“@r.SahipNotu”</div>
+                            }
+                        </td>
+                        <td>
+                            @r.HizmetAd
+                            <div class="small text-muted">@r.Ucret.ToString("C0", tr)</div>
+                        </td>
+                        @if (Model.HekimSutunu)
+                        {
+                            <td class="d-none d-lg-table-cell small">@r.HekimAd</td>
+                        }
+                        <td>
+                            @if (r.SuresiGecti)
+                            {
+                                <span class="badge rounded-pill text-bg-secondary" title="Saati geçti, karar verilmedi">Süresi geçti</span>
+                            }
+                            else
+                            {
+                                <partial name="_RandevuDurumu" model="r.Durum" />
+                            }
+                            @if (r.RedNedeni is not null)
+                            {
+                                <div class="small text-muted">@r.RedNedeni</div>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            @if (r.KararBekliyor)
+                            {
+                                <form asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="Onayla"
+                                      asp-route-id="@r.Id" asp-route-donusUrl="@Model.DonusUrl" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                </form>
+                            }
+                            @if (r.KararBekliyor || r.KlinikIptalEdebilir || r.SuresiGecti)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal" data-bs-target="#retModal"
+                                        data-ret-url="@Url.Action("Reddet", Model.Controller, new { area = Model.Area, id = r.Id, donusUrl = Model.DonusUrl })"
+                                        data-ret-ozet="@ozet"
+                                        data-ret-baslik="@(r.Durum == RandevuDurumu.Onaylandi ? "Randevuyu iptal et" : "Talebi reddet")">
+                                    @(r.Durum == RandevuDurumu.Onaylandi ? "İptal et" : "Reddet")
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer small text-muted">@Model.Randevular.Count randevu listelendi.</div>
+</div>

@@ -47,7 +47,12 @@
                                 <a class="nav-link fw-semibold" asp-area="" asp-controller="Randevular" asp-action="Index">&#128197; Randevularım</a>
                             </li>
                         }
-                        @* Hekim paneli ilgili sayfalar eklendiğinde buraya gelecek. *@
+                        @if (User.IsInRole(Roller.Veteriner))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link fw-semibold" asp-area="" asp-controller="HekimPaneli" asp-action="Index">&#129658; Hekim Paneli</a>
+                            </li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>

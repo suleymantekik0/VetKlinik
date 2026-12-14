@@ -123,7 +123,36 @@ public static class VeriTohumlayici
         db.Hizmetler.AddRange(muayene, asi, kisirlastirma, dis, tiras);
         db.Veterinerler.AddRange(ayse, mehmet);
         await db.SaveChangesAsync();
+
+        // 5) Örnek randevular: onay ekranları boş görünmesin (bekleyen, onaylı ve geçmiş birer kayıt)
+        var pamuk = await db.EvcilHayvanlar.FirstOrDefaultAsync(h => h.SahipId == uye.Id && h.Ad == "Pamuk");
+        var karabas = await db.EvcilHayvanlar.FirstOrDefaultAsync(h => h.SahipId == uye.Id && h.Ad == "Karabaş");
+        if (pamuk is null || karabas is null) return;
+
+        var ileri = SonrakiHaftaIci(DateTime.Today.AddDays(1));   // hekimlerin çalıştığı ilk gün
+        var geri = SonrakiHaftaIci(DateTime.Today.AddDays(-10));  // geçmişte bir hafta içi
+        db.Randevular.AddRange(
+            OrnekRandevu(pamuk, ayse, muayene, ileri.AddHours(10), RandevuDurumu.Bekliyor, "İki gündür iştahsız, az su içiyor."),
+            OrnekRandevu(karabas, mehmet, dis, ileri.AddHours(14), RandevuDurumu.Onaylandi, null),
+            OrnekRandevu(pamuk, ayse, asi, geri.AddHours(9), RandevuDurumu.Tamamlandi, null));
+        await db.SaveChangesAsync();
     }
+
+    private static DateTime SonrakiHaftaIci(DateTime gun)
+    {
+        while (gun.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+            gun = gun.AddDays(1);
+        return gun.Date;
+    }
+
+    private static Randevu OrnekRandevu(EvcilHayvan hayvan, Veteriner hekim, Hizmet hizmet,
+        DateTime baslangic, RandevuDurumu durum, string? not) => new()
+    {
+        EvcilHayvan = hayvan, Veteriner = hekim, Hizmet = hizmet,
+        BaslangicZamani = baslangic, BitisZamani = baslangic.AddMinutes(hizmet.SureDakika),
+        SureDakika = hizmet.SureDakika, Ucret = hizmet.Ucret, Durum = durum, SahipNotu = not,
+        OlusturmaTarihi = DateTime.Now.AddDays(-12)
+    };
 
     private static async Task<ApplicationUser> KullaniciOlusturAsync(
         UserManager<ApplicationUser> userManager, string email, string sifre, string ad, string soyad, string rol)
