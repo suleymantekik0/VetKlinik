@@ -95,6 +95,10 @@ else
                             <td class="text-end d-none d-sm-table-cell">@r.Ucret.ToString("C0", tr)</td>
                             <td>
                                 <partial name="_RandevuDurumu" model="r.Durum" />
+                                @if (r.MuayeneNotuVar)
+                                {
+                                    <a class="small d-block" asp-action="Muayene" asp-route-id="@r.Id">Muayene notu</a>
+                                }
                                 @if (r.RedNedeni is not null)
                                 {
                                     <div class="small text-muted">@r.RedNedeni</div>

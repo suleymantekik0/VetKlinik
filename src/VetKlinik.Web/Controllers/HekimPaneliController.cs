@@ -17,9 +17,11 @@ namespace VetKlinik.Web.Controllers;
 public class HekimPaneliController(
     IRandevuServisi randevuServisi,
     IVeterinerServisi veterinerServisi,
+    IMuayeneServisi muayeneServisi,
     UserManager<ApplicationUser> userManager) : Controller
 {
     private const int YaklasanGunSayisi = 14;
+    private const int TamamlananGunSayisi = 30;
 
     public async Task<IActionResult> Index()
     {
@@ -32,7 +34,8 @@ public class HekimPaneliController(
 
         RandevuTablosuModel Tablo(List<RandevuYonetimOgesi> liste, string bosMesaj) => new()
         {
-            Randevular = liste, Area = "", Controller = "HekimPaneli", BosMesaj = bosMesaj, DonusUrl = donus
+            Randevular = liste, Area = "", Controller = "HekimPaneli", BosMesaj = bosMesaj, DonusUrl = donus,
+            MuayeneIslemi = true
         };
 
         var bekleyenler = (await randevuServisi.ListeleAsync(new RandevuFiltresi(RandevuDurumu.Bekliyor, hekim.Id, bugun)))
@@ -41,11 +44,20 @@ public class HekimPaneliController(
         var yaklasan = await randevuServisi.ListeleAsync(
             new RandevuFiltresi(RandevuDurumu.Onaylandi, hekim.Id, bugun.AddDays(1), bugun.AddDays(YaklasanGunSayisi)));
 
+        var notBekleyenler = (await randevuServisi.ListeleAsync(new RandevuFiltresi(RandevuDurumu.Onaylandi, hekim.Id, null, bugun)))
+            .Where(r => r.MuayeneBekliyor).ToList();
+        var tamamlananlar = await randevuServisi.ListeleAsync(
+            new RandevuFiltresi(RandevuDurumu.Tamamlandi, hekim.Id, bugun.AddDays(-TamamlananGunSayisi), bugun));
+        tamamlananlar.Reverse(); // en yeni muayene üstte
+
         return View(new HekimPaneliViewModel
         {
             Hekim = hekim,
             YaklasanGunSayisi = YaklasanGunSayisi,
             Bekleyenler = Tablo(bekleyenler, "Onay bekleyen randevu talebi yok."),
+            NotBekleyenler = Tablo(notBekleyenler, "Muayene notu bekleyen randevu yok."),
+            TamamlananGunSayisi = TamamlananGunSayisi,
+            Tamamlananlar = Tablo(tamamlananlar, $"Son {TamamlananGunSayisi} günde tamamlanan randevu yok."),
             Bugun = Tablo(bugunku, "Bugün için randevunuz yok."),
             Yaklasan = Tablo(yaklasan, $"Önümüzdeki {YaklasanGunSayisi} gün için onaylı randevu yok.")
         });
@@ -74,6 +86,54 @@ public class HekimPaneliController(
         else TempData["Hata"] = sonuc.Hata;
         return RedirectToAction(nameof(Index));
     }
+
+    /// <summary>Muayene formu: saati gelmiş onaylı randevuda yeni not, tamamlanmış randevuda düzenleme.</summary>
+    public async Task<IActionResult> Muayene(int id)
+    {
+        var randevu = await HekimRandevusuAsync(id);
+        if (randevu is null) return NotFound();
+
+        var girilebilir = randevu.Durum == RandevuDurumu.Tamamlandi
+            || (randevu.Durum == RandevuDurumu.Onaylandi && randevu.BaslangicZamani <= DateTime.Now);
+        if (!girilebilir)
+        {
+            TempData["Hata"] = "Muayene notu yalnızca saati gelmiş onaylı randevulara girilebilir.";
+            return RedirectToAction(nameof(Index));
+        }
+        return View(await MuayeneSayfasiAsync(randevu, MuayeneFormModel.EntitydenOlustur(randevu.MuayeneNotu)));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Muayene(int id, [Bind(Prefix = nameof(MuayeneSayfasiViewModel.Form))] MuayeneFormModel form)
+    {
+        var randevu = await HekimRandevusuAsync(id);
+        if (randevu is null) return NotFound();
+
+        if (ModelState.IsValid)
+        {
+            var sonuc = await muayeneServisi.KaydetAsync(form.GirdiyeDonustur(id), randevu.VeterinerId);
+            if (sonuc.Basarili)
+            {
+                TempData["Bilgi"] = randevu.Durum == RandevuDurumu.Tamamlandi
+                    ? "Muayene notu güncellendi."
+                    : "Muayene notu kaydedildi, randevu tamamlandı.";
+                return RedirectToAction(nameof(Index));
+            }
+            ModelState.AddModelError(string.Empty, sonuc.Hata!);
+        }
+        return View(await MuayeneSayfasiAsync(randevu, form));
+    }
+
+    private async Task<Randevu?> HekimRandevusuAsync(int randevuId) =>
+        await HekimIdAsync() is int hekimId ? await muayeneServisi.HekimRandevusuAsync(randevuId, hekimId) : null;
+
+    private async Task<MuayeneSayfasiViewModel> MuayeneSayfasiAsync(Randevu randevu, MuayeneFormModel form) => new()
+    {
+        Randevu = randevu,
+        Form = form,
+        OncekiMuayeneler = (await muayeneServisi.HayvanGecmisiAsync(randevu.EvcilHayvanId))
+            .Where(m => m.Id != randevu.Id).ToList()
+    };
 
     private async Task<int?> HekimIdAsync() =>
         (await veterinerServisi.KullaniciyaGoreGetirAsync(userManager.GetUserId(User)!))?.Id;

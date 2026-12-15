@@ -1,0 +1,19 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Muayene Notu";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<div class="card shadow-sm form-kart mx-auto">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-1">@Model.EvcilHayvan!.Tur.Ikon() @Model.EvcilHayvan.Ad — Muayene Notu</h1>
+        <p class="text-muted">
+            @Model.BaslangicZamani.ToString("d MMMM yyyy HH:mm", tr) · @Model.Hizmet?.Ad · @Model.Veteriner?.TamAd
+        </p>
+        <partial name="_MuayeneNotu" model="Model.MuayeneNotu" />
+        <div class="mt-4 d-flex gap-2">
+            <a class="btn btn-primary" asp-action="Index">Randevularım</a>
+            <a class="btn btn-outline-secondary" asp-controller="EvcilHayvanlar" asp-action="Details" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvan.Ad sayfası</a>
+        </div>
+    </div>
+</div>

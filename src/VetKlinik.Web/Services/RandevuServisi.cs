@@ -20,7 +20,7 @@ public record RandevuGirdisi(int EvcilHayvanId, int HizmetId, int VeterinerId, D
 public record RandevuListeOgesi(
     int Id, string HayvanAd, HayvanTuru HayvanTur, string HizmetAd, string HekimAd, string KlinikAd,
     DateTime Baslangic, DateTime Bitis, decimal Ucret, RandevuDurumu Durum,
-    string? SahipNotu, string? RedNedeni, bool IptalEdilebilir);
+    string? SahipNotu, string? RedNedeni, bool IptalEdilebilir, bool MuayeneNotuVar);
 
 /// <summary>Yönetim ve hekim ekranlarındaki randevu satırı (sahip iletişim bilgileriyle).</summary>
 public record RandevuYonetimOgesi(
@@ -34,6 +34,8 @@ public record RandevuYonetimOgesi(
     public bool KararBekliyor => Durum == RandevuDurumu.Bekliyor && Baslangic > DateTime.Now;
     /// <summary>Onaylanmış ve zamanı gelmemiş randevuyu klinik iptal edebilir.</summary>
     public bool KlinikIptalEdebilir => Durum == RandevuDurumu.Onaylandi && Baslangic > DateTime.Now;
+    /// <summary>Saati gelmiş onaylı randevu: hekim muayene notunu girip tamamlayabilir.</summary>
+    public bool MuayeneBekliyor => Durum == RandevuDurumu.Onaylandi && Baslangic <= DateTime.Now;
     /// <summary>Zamanı geçtiği halde kimsenin karar vermediği talep.</summary>
     public bool SuresiGecti => Durum == RandevuDurumu.Bekliyor && Baslangic <= DateTime.Now;
 }
@@ -228,7 +230,8 @@ public class RandevuServisi(ApplicationDbContext db) : IRandevuServisi
                 r.Id, r.EvcilHayvan!.Ad, r.EvcilHayvan.Tur, r.Hizmet!.Ad,
                 r.Veteriner!.Unvan + " " + r.Veteriner.Ad + " " + r.Veteriner.Soyad, r.Hizmet.Klinik!.Ad,
                 r.BaslangicZamani, r.BitisZamani, r.Ucret, r.Durum, r.SahipNotu, r.RedNedeni,
-                AktifDurumlar.Contains(r.Durum) && r.BaslangicZamani > iptalSiniri))
+                AktifDurumlar.Contains(r.Durum) && r.BaslangicZamani > iptalSiniri,
+                r.MuayeneNotu != null))
             .ToListAsync();
     }
 

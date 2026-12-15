@@ -1,0 +1,117 @@
+@model MuayeneSayfasiViewModel
+@{
+    var r = Model.Randevu;
+    var h = r.EvcilHayvan!;
+    ViewData["Title"] = $"{h.Ad} - Muayene";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    var asilar = h.AsiKayitlari.OrderByDescending(a => a.YapilmaTarihi).ToList();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 mb-0">@h.Tur.Ikon() @h.Ad <partial name="_RandevuDurumu" model="r.Durum" /></h1>
+        <div class="text-muted">@r.Hizmet?.Ad · @r.BaslangicZamani.ToString("d MMMM yyyy dddd HH:mm", tr)</div>
+    </div>
+    <a class="btn btn-outline-secondary" asp-action="Index">Panele dön</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">@(Model.Duzenleme ? "Muayene notunu düzenle" : "Muayene notu")</div>
+            <div class="card-body">
+                <form asp-action="Muayene" asp-route-id="@r.Id" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="Form.Bulgular" class="form-label"></label>
+                            <textarea asp-for="Form.Bulgular" class="form-control" rows="4"></textarea>
+                            <span asp-validation-for="Form.Bulgular" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-8">
+                            <label asp-for="Form.Tani" class="form-label"></label> <span class="text-muted small">(isteğe bağlı)</span>
+                            <input asp-for="Form.Tani" class="form-control" />
+                            <span asp-validation-for="Form.Tani" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Form.OlculenKilo" class="form-label"></label>
+                            <div class="input-group">
+                                @* type="text": Türkçe ondalık ayırıcı (virgül) ile girilebilsin diye *@
+                                <input asp-for="Form.OlculenKilo" type="text" inputmode="decimal" class="form-control"
+                                       placeholder="@h.Kilo.ToString("0.##", tr)" />
+                                <span class="input-group-text">kg</span>
+                            </div>
+                            <span asp-validation-for="Form.OlculenKilo" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Form.Tedavi" class="form-label"></label> <span class="text-muted small">(isteğe bağlı)</span>
+                            <textarea asp-for="Form.Tedavi" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Form.Tedavi" class="text-danger small"></span>
+                        </div>
+                        @if (!Model.Duzenleme)
+                        {
+                            <div class="col-sm-6">
+                                <label asp-for="Form.AsiAdi" class="form-label"></label> <span class="text-muted small">(yapıldıysa)</span>
+                                <input asp-for="Form.AsiAdi" class="form-control" placeholder="Örn. Kuduz" />
+                                <span asp-validation-for="Form.AsiAdi" class="text-danger small"></span>
+                            </div>
+                            <div class="col-sm-6">
+                                <label asp-for="Form.SonrakiDozTarihi" class="form-label"></label>
+                                <input asp-for="Form.SonrakiDozTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                                <span asp-validation-for="Form.SonrakiDozTarihi" class="text-danger small"></span>
+                            </div>
+                        }
+                    </div>
+                    <p class="form-text mt-3">Bu not hayvan sahibine gösterilir.</p>
+                    <button type="submit" class="btn btn-primary">@(Model.Duzenleme ? "Notu güncelle" : "Kaydet ve randevuyu tamamla")</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-semibold">Hasta bilgileri</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-4">Tür / Irk</dt>
+                    <dd class="col-8">@h.Tur.GorunenAd() · @h.Irk</dd>
+                    <dt class="col-4">Yaş</dt>
+                    <dd class="col-8">@EvcilHayvanDetayViewModel.YasMetni(h.DogumTarihi)</dd>
+                    <dt class="col-4">Cinsiyet</dt>
+                    <dd class="col-8">@h.Cinsiyet.GorunenAd()</dd>
+                    <dt class="col-4">Kilo</dt>
+                    <dd class="col-8">@h.Kilo.ToString("0.##", tr) kg</dd>
+                    <dt class="col-4">Sahip</dt>
+                    <dd class="col-8">@h.Sahip?.AdSoyad</dd>
+                    <dt class="col-4">Notlar</dt>
+                    <dd class="col-8" style="white-space: pre-line">@(h.Notlar ?? "—")</dd>
+                    <dt class="col-4">Sahip notu</dt>
+                    <dd class="col-8 mb-0">@(r.SahipNotu ?? "—")</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-semibold">Aşılar</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var a in asilar)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@a.AsiAdi</span>
+                        <span class="text-muted small">@a.YapilmaTarihi.ToString("dd.MM.yyyy")</span>
+                    </li>
+                }
+                @if (asilar.Count == 0)
+                {
+                    <li class="list-group-item text-muted">Aşı kaydı yok.</li>
+                }
+            </ul>
+        </div>
+        <h2 class="h6">Önceki muayeneler</h2>
+        <partial name="_MuayeneGecmisi" model="Model.OncekiMuayeneler" />
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

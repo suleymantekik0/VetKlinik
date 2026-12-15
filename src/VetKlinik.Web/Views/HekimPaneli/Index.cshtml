@@ -25,6 +25,17 @@
     <partial name="_RandevuTablosu" model="Model.Bekleyenler" />
 </section>
 
+@if (Model.NotBekleyenler.Randevular.Count > 0)
+{
+    <section class="mb-5">
+        <h2 class="h5 mb-3">
+            Muayene notu bekleyenler
+            <span class="badge rounded-pill text-bg-primary">@Model.NotBekleyenler.Randevular.Count</span>
+        </h2>
+        <partial name="_RandevuTablosu" model="Model.NotBekleyenler" />
+    </section>
+}
+
 <section class="mb-5">
     <h2 class="h5 mb-3">Bugünkü program</h2>
     <partial name="_RandevuTablosu" model="Model.Bugun" />
@@ -33,6 +44,11 @@
 <section class="mb-4">
     <h2 class="h5 mb-3">Yaklaşan onaylı randevular <span class="text-muted small fw-normal">(@Model.YaklasanGunSayisi gün)</span></h2>
     <partial name="_RandevuTablosu" model="Model.Yaklasan" />
+</section>
+
+<section class="mb-4">
+    <h2 class="h5 mb-3">Tamamlanan muayeneler <span class="text-muted small fw-normal">(son @Model.TamamlananGunSayisi gün)</span></h2>
+    <partial name="_RandevuTablosu" model="Model.Tamamlananlar" />
 </section>
 
 <partial name="_RandevuRetModal" />

@@ -124,17 +124,24 @@ public static class VeriTohumlayici
         db.Veterinerler.AddRange(ayse, mehmet);
         await db.SaveChangesAsync();
 
-        // 5) Örnek randevular: onay ekranları boş görünmesin (bekleyen, onaylı ve geçmiş birer kayıt)
+        // 5) Örnek randevular: onay ekranları boş görünmesin (bekleyen, onaylı, not bekleyen ve tamamlanmış)
         var pamuk = await db.EvcilHayvanlar.FirstOrDefaultAsync(h => h.SahipId == uye.Id && h.Ad == "Pamuk");
         var karabas = await db.EvcilHayvanlar.FirstOrDefaultAsync(h => h.SahipId == uye.Id && h.Ad == "Karabaş");
         if (pamuk is null || karabas is null) return;
 
         var ileri = SonrakiHaftaIci(DateTime.Today.AddDays(1));   // hekimlerin çalıştığı ilk gün
         var geri = SonrakiHaftaIci(DateTime.Today.AddDays(-10));  // geçmişte bir hafta içi
+        var gecmisAsi = OrnekRandevu(pamuk, ayse, asi, geri.AddHours(9), RandevuDurumu.Tamamlandi, null);
+        gecmisAsi.MuayeneNotu = new MuayeneNotu
+        {
+            Bulgular = "Genel durumu iyi, ateş yok. Aşı sonrası reaksiyon gözlenmedi.",
+            Tani = "Sağlıklı", Tedavi = "Bir gün dinlendirilmesi önerildi.", OlculenKilo = 4.2m
+        };
         db.Randevular.AddRange(
             OrnekRandevu(pamuk, ayse, muayene, ileri.AddHours(10), RandevuDurumu.Bekliyor, "İki gündür iştahsız, az su içiyor."),
             OrnekRandevu(karabas, mehmet, dis, ileri.AddHours(14), RandevuDurumu.Onaylandi, null),
-            OrnekRandevu(pamuk, ayse, asi, geri.AddHours(9), RandevuDurumu.Tamamlandi, null));
+            OrnekRandevu(karabas, mehmet, muayene, geri.AddHours(14), RandevuDurumu.Onaylandi, "Arka ayağında aksama var."), // muayene notu bekliyor
+            gecmisAsi);
         await db.SaveChangesAsync();
     }
 

@@ -1,0 +1,15 @@
+@model List<Randevu>
+@if (Model.Count == 0)
+{
+    <p class="text-muted small mb-0">Muayene kaydı yok.</p>
+}
+@foreach (var m in Model)
+{
+    <details class="card card-body shadow-sm mb-2 py-2">
+        <summary>
+            <span class="fw-semibold">@m.BaslangicZamani.ToString("dd.MM.yyyy")</span> · @(m.MuayeneNotu!.Tani ?? m.Hizmet?.Ad)
+        </summary>
+        <div class="small text-muted my-2">@m.Hizmet?.Ad · @m.Veteriner?.TamAd</div>
+        <partial name="_MuayeneNotu" model="m.MuayeneNotu" />
+    </details>
+}

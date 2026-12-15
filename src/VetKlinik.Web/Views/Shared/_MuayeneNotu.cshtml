@@ -1,0 +1,21 @@
+@model MuayeneNotu
+@* Muayene notunun salt okunur gösterimi (üye ve hekim sayfalarında ortak) *@
+<dl class="mb-0">
+    <dt>Bulgular</dt>
+    <dd style="white-space: pre-line">@Model.Bulgular</dd>
+    @if (Model.Tani is not null)
+    {
+        <dt>Tanı</dt>
+        <dd>@Model.Tani</dd>
+    }
+    @if (Model.Tedavi is not null)
+    {
+        <dt>Tedavi ve öneriler</dt>
+        <dd style="white-space: pre-line">@Model.Tedavi</dd>
+    }
+    @if (Model.OlculenKilo is decimal kilo)
+    {
+        <dt>Ölçülen kilo</dt>
+        <dd>@kilo.ToString("0.##", CultureInfo.GetCultureInfo("tr-TR")) kg</dd>
+    }
+</dl>

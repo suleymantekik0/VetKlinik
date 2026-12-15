@@ -109,6 +109,8 @@ public class EvcilHayvanDetayViewModel
 {
     public required EvcilHayvan Hayvan { get; init; }
     public AsiFormModel YeniAsi { get; set; } = new();
+    /// <summary>Hekimlerin girdiği muayene notları, yeniden eskiye.</summary>
+    public List<Randevu> Muayeneler { get; set; } = [];
 
     /// <summary>"2 yaş 3 ay" / "5 aylık" / "12 günlük" biçiminde yaş.</summary>
     public static string YasMetni(DateOnly dogum)

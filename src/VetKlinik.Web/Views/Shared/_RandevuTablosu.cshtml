@@ -76,6 +76,13 @@
                                     <button type="submit" class="btn btn-sm btn-success">Onayla</button>
                                 </form>
                             }
+                            @if (Model.MuayeneIslemi && (r.MuayeneBekliyor || r.Durum == RandevuDurumu.Tamamlandi))
+                            {
+                                <a class="btn btn-sm @(r.MuayeneBekliyor ? "btn-primary" : "btn-outline-primary")"
+                                   asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="Muayene" asp-route-id="@r.Id">
+                                    @(r.MuayeneBekliyor ? "Muayene notu gir" : "Muayene notu")
+                                </a>
+                            }
                             @if (r.KararBekliyor || r.KlinikIptalEdebilir || r.SuresiGecti)
                             {
                                 <button type="button" class="btn btn-sm btn-outline-danger"

@@ -14,6 +14,7 @@ namespace VetKlinik.Web.Controllers;
 public class RandevularController(
     IRandevuServisi randevuServisi,
     IEvcilHayvanServisi hayvanServisi,
+    IMuayeneServisi muayeneServisi,
     UserManager<ApplicationUser> userManager) : Controller
 {
     private string KullaniciId => userManager.GetUserId(User)!;
@@ -65,6 +66,13 @@ public class RandevularController(
         if (sonuc.Basarili) TempData["Bilgi"] = "Randevunuz iptal edildi.";
         else TempData["Hata"] = sonuc.Hata;
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Tamamlanan randevunun muayene notu (yalnızca hayvanın sahibi görebilir).</summary>
+    public async Task<IActionResult> Muayene(int id)
+    {
+        var randevu = await muayeneServisi.UyeMuayenesiAsync(id, KullaniciId);
+        return randevu is null ? NotFound() : View(randevu);
     }
 
     // ---- Formun JavaScript ile çağırdığı JSON uçları ----

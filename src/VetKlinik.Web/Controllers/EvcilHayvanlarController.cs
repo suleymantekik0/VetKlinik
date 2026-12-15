@@ -15,6 +15,7 @@ namespace VetKlinik.Web.Controllers;
 [Authorize(Roles = Roller.Uye)]
 public class EvcilHayvanlarController(
     IEvcilHayvanServisi hayvanServisi,
+    IMuayeneServisi muayeneServisi,
     UserManager<ApplicationUser> userManager) : Controller
 {
     // Fotoğraf sınırı 2 MB; form alanlarıyla birlikte istek biraz daha büyük olabilir
@@ -33,6 +34,7 @@ public class EvcilHayvanlarController(
         return View(new EvcilHayvanDetayViewModel
         {
             Hayvan = hayvan,
+            Muayeneler = await muayeneServisi.HayvanGecmisiAsync(id),
             YeniAsi = new AsiFormModel
             {
                 EvcilHayvanId = id,
@@ -124,7 +126,12 @@ public class EvcilHayvanlarController(
         }
 
         // Hatalı formu, girilen değerler korunarak detay sayfasında yeniden göster
-        return View(nameof(Details), new EvcilHayvanDetayViewModel { Hayvan = hayvan, YeniAsi = model });
+        return View(nameof(Details), new EvcilHayvanDetayViewModel
+        {
+            Hayvan = hayvan,
+            YeniAsi = model,
+            Muayeneler = await muayeneServisi.HayvanGecmisiAsync(hayvan.Id)
+        });
     }
 
     [HttpPost, ValidateAntiForgeryToken]

@@ -13,6 +13,8 @@ public class RandevuTablosuModel
     public string Controller { get; set; } = string.Empty;
     /// <summary>Yönetim panelinde hekim sütunu gösterilir; hekim kendi panelinde zaten kendisini görür.</summary>
     public bool HekimSutunu { get; set; }
+    /// <summary>Muayene notu düğmeleri; notu yalnızca hekim girebildiği için yönetim panelinde kapalıdır.</summary>
+    public bool MuayeneIslemi { get; set; }
     public string BosMesaj { get; set; } = "Randevu bulunamadı.";
     /// <summary>İşlemden sonra dönülecek adres (filtreler korunur).</summary>
     public string? DonusUrl { get; set; }
