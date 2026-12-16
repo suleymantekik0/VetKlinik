@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Encodings.Web;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Localization;
 using System.Text.Unicode;
 using Microsoft.AspNetCore.Identity;
@@ -7,6 +8,7 @@ using Microsoft.Extensions.WebEncoders;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Data;
 using VetKlinik.Web.Data.Seed;
+using VetKlinik.Web.Mcp;
 using VetKlinik.Web.Models.Entities;
 using VetKlinik.Web.Services;
 
@@ -40,6 +42,20 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Identity/Account/AccessDenied";
 });
 
+// REST API ve MCP istemcileri çerez yerine Bearer token kullanır (token: POST /api/oturum)
+builder.Services.AddAuthentication().AddBearerToken(IdentityConstants.BearerScheme);
+
+// /mcp: token varsa kullanıcı tanınır, yoksa yalnızca herkese açık araçlar görünür
+builder.Services.AddAuthorizationBuilder().AddPolicy("Mcp", p => p
+    .AddAuthenticationSchemes(IdentityConstants.BearerScheme)
+    .RequireAssertion(_ => true));
+builder.Services.AddMcpServer()
+    .WithHttpTransport(o => o.Stateless = true)
+    .AddAuthorizationFilters()
+    .WithTools<KlinikAraclari>();
+
+builder.Services.AddOpenApi(); // /openapi/v1.json
+
 builder.Services.AddControllersWithViews(options =>
 {
     // Model binding hata mesajları (ör. sayı alanına harf girilmesi) Türkçe olsun
@@ -53,7 +69,9 @@ builder.Services.AddControllersWithViews(options =>
     m.SetNonPropertyAttemptedValueIsInvalidAccessor(deger => $"'{deger}' değeri geçerli değil.");
     m.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Girilen değer geçerli değil.");
     m.SetNonPropertyValueMustBeANumberAccessor(() => "Bu alana bir sayı girilmelidir.");
-});
+})
+// API'de enum'lar sayı değil ad olarak görünür: "tur": "Kedi"
+.AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(null, allowIntegerValues: false)));
 
 // İş kuralları servis katmanında: MVC, REST API ve MCP araçları aynı servisleri kullanır
 builder.Services.AddScoped<IKlinikServisi, KlinikServisi>();
@@ -111,6 +129,9 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapOpenApi();
+app.MapMcp("/mcp").RequireAuthorization("Mcp");
 
 app.MapRazorPages()
    .WithStaticAssets();

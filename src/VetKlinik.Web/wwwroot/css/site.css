@@ -111,3 +111,6 @@ a.ozet-kart:hover { box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .1) !important; }
   background: var(--vet-ana-acik); color: var(--vet-ana-koyu); line-height: 1.1;
 }
 .randevu-tarih .gun { font-size: 1.6rem; font-weight: 700; }
+
+/* Tablo ve listeler kartın yuvarlak köşelerinden taşmasın */
+.card:has(> .table-responsive), .card:has(> .list-group) { overflow: hidden; }

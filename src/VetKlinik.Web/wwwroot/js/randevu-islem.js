@@ -12,6 +12,7 @@
         if (!dugme) return;
         form.action = dugme.dataset.retUrl;
         document.getElementById("retModalBaslik").textContent = dugme.dataset.retBaslik;
+        document.getElementById("retGonder").textContent = dugme.dataset.retBaslik;
         document.getElementById("retOzet").textContent = dugme.dataset.retOzet;
         neden.value = "";
     });

@@ -9,7 +9,7 @@
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Randevular</h1>
-    <a class="btn @(Model.Durum == RandevuDurumu.Bekliyor ? "btn-warning" : "btn-outline-warning")"
+    <a class="btn @(Model.Durum == RandevuDurumu.Bekliyor ? "btn-warning" : "btn-outline-secondary")"
        asp-action="Index" asp-route-durum="Bekliyor">
         Onay bekleyenler <span class="badge text-bg-light ms-1">@Model.BekleyenSayisi</span>
     </a>
