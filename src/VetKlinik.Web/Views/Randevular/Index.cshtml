@@ -42,7 +42,7 @@ else
                                 <strong>@r.Baslangic.ToString("dddd HH:mm", tr)</strong>–@r.Bitis.ToString("HH:mm")
                             </div>
                             <div class="small text-muted">@r.HayvanTur.Ikon() @r.HayvanAd · @r.HekimAd</div>
-                            <div class="small text-muted">@r.KlinikAd · @r.Ucret.ToString("C0", tr)</div>
+                            <div class="small text-muted">@r.KlinikAd · @r.Ucret.Tl()</div>
                             @if (r.SahipNotu is not null)
                             {
                                 <div class="small fst-italic mt-1">“@r.SahipNotu”</div>
@@ -92,7 +92,7 @@ else
                             <td>@r.HizmetAd</td>
                             <td>@r.HayvanAd</td>
                             <td class="d-none d-md-table-cell">@r.HekimAd</td>
-                            <td class="text-end d-none d-sm-table-cell">@r.Ucret.ToString("C0", tr)</td>
+                            <td class="text-end d-none d-sm-table-cell">@r.Ucret.Tl()</td>
                             <td>
                                 <partial name="_RandevuDurumu" model="r.Durum" />
                                 @if (r.MuayeneNotuVar)

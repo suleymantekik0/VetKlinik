@@ -1,7 +1,6 @@
 @model HizmetListeViewModel
 @{
     ViewData["Title"] = "Hizmetler";
-    var tr = CultureInfo.GetCultureInfo("tr-TR");
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -76,7 +75,7 @@ else
                             </td>
                             <td class="d-none d-lg-table-cell">@h.KlinikAd</td>
                             <td class="text-end text-nowrap">@h.SureDakika dk</td>
-                            <td class="text-end text-nowrap">@h.Ucret.ToString("C0", tr)</td>
+                            <td class="text-end text-nowrap">@h.Ucret.Tl()</td>
                             <td class="text-center d-none d-md-table-cell">@h.VeterinerSayisi</td>
                             <td class="text-center d-none d-md-table-cell">@h.RandevuSayisi</td>
                             <td><partial name="_DurumRozeti" model="h.Aktif" /></td>

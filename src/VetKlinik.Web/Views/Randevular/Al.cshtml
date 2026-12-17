@@ -1,7 +1,6 @@
 @model RandevuFormModel
 @{
     ViewData["Title"] = "Randevu Al";
-    var tr = CultureInfo.GetCultureInfo("tr-TR");
     var bugun = DateOnly.FromDateTime(DateTime.Today);
 }
 
@@ -39,7 +38,7 @@
                             @foreach (var h in Model.Hizmetler)
                             {
                                 <option value="@h.Id" selected="@(h.Id == Model.HizmetId)">
-                                    @h.Ad — @h.SureDakika dk · @h.Ucret.ToString("C0", tr)
+                                    @h.Ad — @h.SureDakika dk · @h.Ucret.Tl()
                                 </option>
                             }
                         </select>

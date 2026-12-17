@@ -1,7 +1,6 @@
 @model Hizmet
 @{
     ViewData["Title"] = "Hizmet Sil";
-    var tr = CultureInfo.GetCultureInfo("tr-TR");
 }
 
 <div class="card shadow-sm border-danger form-kart">
@@ -13,7 +12,7 @@
             <dt class="col-sm-3">Klinik</dt>
             <dd class="col-sm-9">@Model.Klinik?.Ad</dd>
             <dt class="col-sm-3">Süre / Ücret</dt>
-            <dd class="col-sm-9">@Model.SureDakika dk · @Model.Ucret.ToString("C0", tr)</dd>
+            <dd class="col-sm-9">@Model.SureDakika dk · @Model.Ucret.Tl()</dd>
         </dl>
         <p class="small text-muted">
             Bu hizmete ait randevu varsa silme işlemi yapılmaz; bunun yerine hizmeti pasif yapabilirsiniz.

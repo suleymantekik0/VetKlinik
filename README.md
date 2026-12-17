@@ -48,6 +48,9 @@ Uygulama ilk açılışta veritabanını oluşturur (migration), rolleri, admin 
 | Veteriner | Kendi randevularını onaylar/reddeder, muayene notu girerek tamamlar |
 | Admin | Klinik, çalışma saati, hizmet, hekim ve uzmanlıkları yönetir; tüm randevuları görür, onaylar/reddeder |
 
+Giriş yapan herkes **Hesabım** sayfasından şifresini değiştirebilir; üye ve admin ad, soyad ve telefonunu da günceller
+(hekim bilgilerini yalnızca admin değiştirir).
+
 ## Randevu Kuralları
 
 - Boş saatler; kliniğin çalışma saatleri, hekimin müsaitliği, hizmetin süresi ve hekimin mevcut randevularına göre hesaplanır.

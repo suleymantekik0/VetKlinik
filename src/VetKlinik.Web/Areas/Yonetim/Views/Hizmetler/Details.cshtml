@@ -1,7 +1,6 @@
 @model Hizmet
 @{
     ViewData["Title"] = Model.Ad;
-    var tr = CultureInfo.GetCultureInfo("tr-TR");
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -24,7 +23,7 @@
                     <dt class="col-sm-4">Süre</dt>
                     <dd class="col-sm-8">@Model.SureDakika dakika</dd>
                     <dt class="col-sm-4">Ücret</dt>
-                    <dd class="col-sm-8">@Model.Ucret.ToString("C2", tr)</dd>
+                    <dd class="col-sm-8">@Model.Ucret.Tl()</dd>
                     <dt class="col-sm-4">Açıklama</dt>
                     <dd class="col-sm-8 mb-0">@(Model.Aciklama ?? "—")</dd>
                 </dl>

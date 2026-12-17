@@ -1,6 +1,5 @@
 @model VeterinerFormModel
 @{
-    var tr = CultureInfo.GetCultureInfo("tr-TR");
 }
 
 @* Create ve Edit sayfalarının ortak alanları (hesap alanları Create.cshtml içinde) *@
@@ -75,7 +74,7 @@
                     <input class="form-check-input" type="checkbox" name="HizmetIdleri" value="@h.Id"
                            id="hizmet-@h.Id" checked="@Model.HizmetIdleri.Contains(h.Id)" />
                     <label class="form-check-label" for="hizmet-@h.Id">
-                        @h.Ad <span class="text-muted small">(@h.SureDakika dk · @h.Ucret.ToString("C0", tr))</span>
+                        @h.Ad <span class="text-muted small">(@h.SureDakika dk · @h.Ucret.Tl())</span>
                         @if (!h.Aktif) { <span class="badge text-bg-secondary">pasif</span> }
                     </label>
                 </div>

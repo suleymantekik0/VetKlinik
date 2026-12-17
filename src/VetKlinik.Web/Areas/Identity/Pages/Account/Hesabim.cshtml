@@ -1,0 +1,75 @@
+@page
+@model HesabimModel
+@{
+    ViewData["Title"] = "Hesabım";
+}
+
+<h1 class="h3 mb-1">Hesabım</h1>
+<p class="text-muted mb-4">@Model.Email</p>
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Bilgilerim</div>
+            <div class="card-body">
+                @if (Model.ProfilDuzenlenebilir)
+                {
+                    <form method="post" asp-page-handler="Profil">
+                        <div class="mb-3">
+                            <label asp-for="Profil.Ad" class="form-label"></label>
+                            <input asp-for="Profil.Ad" class="form-control" autocomplete="given-name" />
+                            <span asp-validation-for="Profil.Ad" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Profil.Soyad" class="form-label"></label>
+                            <input asp-for="Profil.Soyad" class="form-control" autocomplete="family-name" />
+                            <span asp-validation-for="Profil.Soyad" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Profil.Telefon" class="form-label"></label>
+                            <input asp-for="Profil.Telefon" class="form-control" autocomplete="tel" />
+                            <span asp-validation-for="Profil.Telefon" class="text-danger small"></span>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="mb-1 fw-semibold">@Model.Profil.Ad @Model.Profil.Soyad</p>
+                    <p class="text-muted small mb-0">Hekim bilgilerini klinik yöneticisi günceller.</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Şifre değiştir</div>
+            <div class="card-body">
+                <form method="post" asp-page-handler="Sifre">
+                    <div class="mb-3">
+                        <label asp-for="Sifre.Mevcut" class="form-label"></label>
+                        <input asp-for="Sifre.Mevcut" class="form-control" autocomplete="current-password" />
+                        <span asp-validation-for="Sifre.Mevcut" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Sifre.Yeni" class="form-label"></label>
+                        <input asp-for="Sifre.Yeni" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="Sifre.Yeni" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Sifre.YeniTekrar" class="form-label"></label>
+                        <input asp-for="Sifre.YeniTekrar" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="Sifre.YeniTekrar" class="text-danger small"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Şifreyi değiştir</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

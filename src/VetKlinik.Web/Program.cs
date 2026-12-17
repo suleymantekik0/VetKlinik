@@ -21,7 +21,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlite
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // Identity + roller
-builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
+// (AddDefaultIdentity yerine AddIdentity: hazır İngilizce hesap sayfaları siteye eklenmez)
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     {
         options.SignIn.RequireConfirmedAccount = false;
         // Ödevde admin şifresi "sau" istendiği için şifre kuralları gevşetildi
@@ -32,9 +33,10 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
         options.Password.RequireNonAlphanumeric = false;
         options.User.RequireUniqueEmail = true;
     })
-    .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddDefaultTokenProviders()
     .AddErrorDescriber<TurkceIdentityHatalari>();
+builder.Services.AddRazorPages(); // Areas/Identity altındaki giriş, üyelik ve hesap sayfaları
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -102,6 +104,11 @@ else
     app.UseHsts();
 }
 
+// Bulunamayan sayfa vb. için Türkçe hata sayfası; API ve MCP kendi yanıtını aynen döndürür
+app.UseWhen(
+    ctx => !ctx.Request.Path.StartsWithSegments("/api") && !ctx.Request.Path.StartsWithSegments("/mcp"),
+    site => site.UseStatusCodePagesWithReExecute("/Home/DurumKodu/{0}"));
+
 app.UseHttpsRedirection();
 
 // Sunucunun bölge ayarından bağımsız olarak tr-TR: ondalık ayırıcı virgül, ₺ biçimi, Türkçe gün adları
@@ -122,7 +129,7 @@ app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "areas",
-    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}")
+    pattern: "{area:exists}/{controller=Panel}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 app.MapControllerRoute(

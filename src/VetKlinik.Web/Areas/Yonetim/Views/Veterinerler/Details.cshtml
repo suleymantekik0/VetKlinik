@@ -52,7 +52,7 @@
                 {
                     <li class="list-group-item d-flex justify-content-between">
                         <span>@h.Ad @if (!h.Aktif) { <span class="badge text-bg-secondary">pasif</span> }</span>
-                        <span class="text-muted small">@h.SureDakika dk · @h.Ucret.ToString("C0", tr)</span>
+                        <span class="text-muted small">@h.SureDakika dk · @h.Ucret.Tl()</span>
                     </li>
                 }
                 @if (Model.Hizmetler.Count == 0)

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Data;
@@ -43,6 +44,15 @@ public class HomeController(ApplicationDbContext db) : Controller
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
+        // API istemcisine HTML yerine ProblemDetails dönülür
+        if (HttpContext.Features.Get<IExceptionHandlerPathFeature>()?.Path.StartsWith("/api/") == true)
+            return Problem(title: "Beklenmeyen bir hata oluştu", statusCode: 500);
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
+
+    /// <summary>404 gibi gövdesiz hata yanıtlarının sayfası (durum kodu korunur).</summary>
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult DurumKodu(int id) => View("Error", id == 404
+        ? new ErrorViewModel { Baslik = "Sayfa bulunamadı", Mesaj = "Aradığınız sayfa veya kayıt yok ya da kaldırılmış olabilir." }
+        : new ErrorViewModel { Baslik = $"İstek tamamlanamadı ({id})", Mesaj = "Sayfayı yenileyip tekrar deneyin." });
 }
