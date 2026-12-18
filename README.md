@@ -31,13 +31,18 @@ dotnet run --project src/VetKlinik.Web
 ```
 
 Uygulama ilk açılışta veritabanını oluşturur (migration), rolleri, admin hesabını ve örnek verileri ekler.
+Örnek veride 1 klinik, 13 hizmet, 7 uzmanlık alanı, 5 hekim, 2 üye ve 3 evcil hayvan ile her durumdan randevular bulunur.
 
 | Rol | E-posta | Şifre |
 |---|---|---|
 | Admin | B221210026@sakarya.edu.tr | sau |
-| Veteriner | ayse.yilmaz@patiklinik.local | sau |
-| Veteriner | mehmet.demir@patiklinik.local | sau |
-| Üye (örnek hayvan sahibi) | uye@patiklinik.local | sau |
+| Veteriner (Küçük Hayvan, Dermatoloji) | defne.aksoy@patiklinik.local | sau |
+| Veteriner (Cerrahi, Egzotik Hayvan) | kerem.altintas@patiklinik.local | sau |
+| Veteriner (Egzotik Hayvan, Küçük Hayvan) | elifnur.karaca@patiklinik.local | sau |
+| Veteriner (Diş Hekimliği, İç Hastalıkları) | baris.tuncel@patiklinik.local | sau |
+| Veteriner (Görüntüleme, İç Hastalıkları) | selin.ozdemir@patiklinik.local | sau |
+| Üye (Pamuk ve Karabaş'ın sahibi) | uye@patiklinik.local | sau |
+| Üye (muhabbet kuşu Limon'un sahibi) | uye2@patiklinik.local | sau |
 
 ## Roller ve Yetkiler
 
@@ -59,6 +64,7 @@ Giriş yapan herkes **Hesabım** sayfasından şifresini değiştirebilir; üye 
 - Onay bekleyen talep aynı süre içinde değiştirilebilir (hayvan, hizmet, hekim, tarih/saat); yeni randevuyla aynı kontrollerden geçer.
 - Reddedilen, iptal edilen veya süresi geçen randevu kaydını yalnızca admin silebilir; tamamlanan randevu muayene kaydı olduğu için silinemez.
 - Hizmetin süresi ve ücreti randevuya kopyalanır; hizmet sonradan değişse de eski randevular etkilenmez.
+- Her hizmetin bir görseli vardır: örnek hizmetler `wwwroot/img/hizmetler` altındaki hazır çizimleri kullanır; admin kendi görselini (JPG/PNG/WEBP, en fazla 2 MB, dosya imzası kontrol edilir) yükleyebilir veya kaldırabilir.
 
 ```mermaid
 stateDiagram-v2
@@ -112,6 +118,7 @@ erDiagram
         string Aciklama
         int SureDakika
         decimal Ucret
+        string GorselYolu
         bool Aktif
     }
     Veteriner {

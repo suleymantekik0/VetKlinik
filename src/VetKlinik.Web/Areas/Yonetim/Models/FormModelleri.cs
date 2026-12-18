@@ -82,13 +82,22 @@ public class HizmetFormModel
     [Display(Name = "Aktif (randevu alınabilir)")]
     public bool Aktif { get; set; } = true;
 
+    [Display(Name = "Görsel")]
+    public IFormFile? Gorsel { get; set; }
+
+    [Display(Name = "Görseli kaldır")]
+    public bool GorseliKaldir { get; set; }
+
+    /// <summary>Düzenleme ekranında gösterilen mevcut görsel (formdan gelmez).</summary>
+    public string? MevcutGorselYolu { get; set; }
+
     /// <summary>Klinik açılır listesi (formdan gelmez, controller doldurur).</summary>
     public List<SelectListItem> Klinikler { get; set; } = [];
 
     public static HizmetFormModel EntitydenOlustur(Hizmet h) => new()
     {
         Id = h.Id, KlinikId = h.KlinikId, Ad = h.Ad, Aciklama = h.Aciklama,
-        SureDakika = h.SureDakika, Ucret = h.Ucret, Aktif = h.Aktif
+        SureDakika = h.SureDakika, Ucret = h.Ucret, Aktif = h.Aktif, MevcutGorselYolu = h.GorselYolu
     };
 
     public Hizmet EntityeDonustur() => new()

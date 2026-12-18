@@ -8,6 +8,9 @@ namespace VetKlinik.Web.Areas.Yonetim.Controllers;
 /// <summary>Kliniklerin sunduğu hizmetler (muayene, aşı, kısırlaştırma...) için CRUD.</summary>
 public class HizmetlerController(IHizmetServisi hizmetServisi, IKlinikServisi klinikServisi) : YonetimController
 {
+    // Görsel sınırı 2 MB; form alanlarıyla birlikte istek biraz daha büyük olabilir
+    private const long IstekSiniri = 3 * 1024 * 1024;
+
     /// <summary>Filtrelenebilir liste: ?klinikId=1&amp;arama=aşı&amp;durum=aktif</summary>
     public async Task<IActionResult> Index(int? klinikId, string? arama, string? durum)
     {
@@ -39,12 +42,12 @@ public class HizmetlerController(IHizmetServisi hizmetServisi, IKlinikServisi kl
         return View(model);
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(IstekSiniri)]
     public async Task<IActionResult> Create(HizmetFormModel model)
     {
         if (ModelState.IsValid)
         {
-            var sonuc = await hizmetServisi.EkleAsync(model.EntityeDonustur());
+            var sonuc = await hizmetServisi.EkleAsync(model.EntityeDonustur(), model.Gorsel);
             if (sonuc.Basarili)
             {
                 Bilgi($"\"{model.Ad.Trim()}\" hizmeti eklendi.");
@@ -66,14 +69,14 @@ public class HizmetlerController(IHizmetServisi hizmetServisi, IKlinikServisi kl
         return View(model);
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
+    [HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(IstekSiniri)]
     public async Task<IActionResult> Edit([FromRoute] int id, HizmetFormModel model)
     {
         if (id != model.Id) return BadRequest();
 
         if (ModelState.IsValid)
         {
-            var sonuc = await hizmetServisi.GuncelleAsync(model.EntityeDonustur());
+            var sonuc = await hizmetServisi.GuncelleAsync(model.EntityeDonustur(), model.Gorsel, model.GorseliKaldir);
             if (sonuc.Basarili)
             {
                 Bilgi($"\"{model.Ad.Trim()}\" hizmeti güncellendi.");
@@ -82,6 +85,7 @@ public class HizmetlerController(IHizmetServisi hizmetServisi, IKlinikServisi kl
             ModelState.AddModelError(string.Empty, sonuc.Hata!);
         }
         model.Klinikler = await KlinikSecenekleriAsync(model.KlinikId, sadeceAktif: false);
+        model.MevcutGorselYolu = (await hizmetServisi.GetirAsync(id))?.GorselYolu;
         return View(model);
     }
 

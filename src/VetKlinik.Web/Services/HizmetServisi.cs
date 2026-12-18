@@ -7,7 +7,7 @@ namespace VetKlinik.Web.Services;
 /// <summary>Hizmet listesinde gösterilen özet (entity yerine; randevu ve hekim sayılarıyla).</summary>
 public record HizmetListeOgesi(
     int Id, string Ad, string? Aciklama, int SureDakika, decimal Ucret, bool Aktif,
-    int KlinikId, string KlinikAd, int VeterinerSayisi, int RandevuSayisi);
+    int KlinikId, string KlinikAd, int VeterinerSayisi, int RandevuSayisi, string? GorselYolu);
 
 /// <summary>Hizmet listesi filtreleri. Boş bırakılan alan filtrelenmez.</summary>
 public record HizmetFiltresi(int? KlinikId = null, string? Arama = null, bool? Aktif = null);
@@ -16,12 +16,14 @@ public interface IHizmetServisi
 {
     Task<List<HizmetListeOgesi>> ListeleAsync(HizmetFiltresi filtre);
     Task<Hizmet?> GetirAsync(int id);
-    Task<IslemSonucu<int>> EkleAsync(Hizmet hizmet);
-    Task<IslemSonucu> GuncelleAsync(Hizmet hizmet);
+    /// <summary>İsteğe bağlı görsel yüklenirse kaydedilir; verilmezse hizmet.GorselYolu olduğu gibi kalır.</summary>
+    Task<IslemSonucu<int>> EkleAsync(Hizmet hizmet, IFormFile? gorsel = null);
+    /// <summary>Yeni görsel verilirse eskisinin yerine geçer; gorseliKaldir ise görsel silinir.</summary>
+    Task<IslemSonucu> GuncelleAsync(Hizmet hizmet, IFormFile? gorsel = null, bool gorseliKaldir = false);
     Task<IslemSonucu> SilAsync(int id);
 }
 
-public class HizmetServisi(ApplicationDbContext db) : IHizmetServisi
+public class HizmetServisi(ApplicationDbContext db, IFotografDeposu fotografDeposu) : IHizmetServisi
 {
     public async Task<List<HizmetListeOgesi>> ListeleAsync(HizmetFiltresi filtre)
     {
@@ -43,7 +45,7 @@ public class HizmetServisi(ApplicationDbContext db) : IHizmetServisi
             .Select(h => new HizmetListeOgesi(
                 h.Id, h.Ad, h.Aciklama, h.SureDakika, h.Ucret, h.Aktif,
                 h.KlinikId, h.Klinik!.Ad,
-                h.Veterinerler.Count, h.Randevular.Count))
+                h.Veterinerler.Count, h.Randevular.Count, h.GorselYolu))
             .ToListAsync();
     }
 
@@ -53,11 +55,19 @@ public class HizmetServisi(ApplicationDbContext db) : IHizmetServisi
             .Include(h => h.Veterinerler)
             .FirstOrDefaultAsync(h => h.Id == id);
 
-    public async Task<IslemSonucu<int>> EkleAsync(Hizmet hizmet)
+    public async Task<IslemSonucu<int>> EkleAsync(Hizmet hizmet, IFormFile? gorsel = null)
     {
         var kontrol = await KontrolEtAsync(hizmet);
         if (!kontrol.Basarili)
             return IslemSonucu<int>.Basarisiz(kontrol.Hata!);
+
+        if (gorsel is not null)
+        {
+            var kayit = await fotografDeposu.KaydetAsync(gorsel, FotografDeposu.Hizmetler);
+            if (!kayit.Basarili)
+                return IslemSonucu<int>.Basarisiz(kayit.Hata!);
+            hizmet.GorselYolu = kayit.Deger;
+        }
 
         hizmet.Ad = hizmet.Ad.Trim();
         db.Hizmetler.Add(hizmet);
@@ -65,7 +75,7 @@ public class HizmetServisi(ApplicationDbContext db) : IHizmetServisi
         return IslemSonucu<int>.Tamam(hizmet.Id);
     }
 
-    public async Task<IslemSonucu> GuncelleAsync(Hizmet hizmet)
+    public async Task<IslemSonucu> GuncelleAsync(Hizmet hizmet, IFormFile? gorsel = null, bool gorseliKaldir = false)
     {
         var mevcut = await db.Hizmetler.FindAsync(hizmet.Id);
         if (mevcut is null)
@@ -85,7 +95,23 @@ public class HizmetServisi(ApplicationDbContext db) : IHizmetServisi
         mevcut.SureDakika = hizmet.SureDakika;
         mevcut.Ucret = hizmet.Ucret;
         mevcut.Aktif = hizmet.Aktif;
+
+        // Görsel en son, diğer kontroller geçtikten sonra kaydedilir (yarım kalan işlemde boşta dosya kalmasın)
+        var eskiGorsel = mevcut.GorselYolu;
+        if (gorsel is not null)
+        {
+            var kayit = await fotografDeposu.KaydetAsync(gorsel, FotografDeposu.Hizmetler);
+            if (!kayit.Basarili)
+                return IslemSonucu.Basarisiz(kayit.Hata!);
+            mevcut.GorselYolu = kayit.Deger;
+        }
+        else if (gorseliKaldir)
+        {
+            mevcut.GorselYolu = null;
+        }
         await db.SaveChangesAsync();
+        if (mevcut.GorselYolu != eskiGorsel)
+            fotografDeposu.Sil(eskiGorsel); // hazır çizimse dokunulmaz
         return IslemSonucu.Tamam();
     }
 
@@ -104,6 +130,7 @@ public class HizmetServisi(ApplicationDbContext db) : IHizmetServisi
 
         db.Hizmetler.Remove(hizmet); // hekim-hizmet eşleşmeleri ara tablodan otomatik silinir
         await db.SaveChangesAsync();
+        fotografDeposu.Sil(hizmet.GorselYolu);
         return IslemSonucu.Tamam();
     }
 

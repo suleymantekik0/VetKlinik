@@ -42,6 +42,7 @@
         {
             <div class="col">
                 <div class="card h-100 shadow-sm kart-hover">
+                    <img src="@(h.GorselYolu ?? Hizmet.VarsayilanGorsel)" class="card-img-top hizmet-gorsel" alt="@h.Ad" loading="lazy" />
                     <div class="card-body">
                         <h3 class="h5 card-title">@h.Ad</h3>
                         @if (!string.IsNullOrWhiteSpace(h.Aciklama))

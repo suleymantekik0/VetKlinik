@@ -1,12 +1,12 @@
-// Evcil hayvan formunda seçilen fotoğrafı yüklemeden önce önizler ve
+// Evcil hayvan ve hizmet formlarında seçilen resmi yüklemeden önce önizler ve
 // boyut/tür kontrolünü istemci tarafında yapar (asıl kontrol sunucudadır: FotografDeposu).
 (function () {
     const girdi = document.querySelector("input[type=file][data-onizleme]");
     if (!girdi) return;
 
     const kutu = document.querySelector(girdi.dataset.onizleme);
-    const hata = document.getElementById("fotografHata");
-    const kaldir = document.getElementById("FotografiKaldir");
+    const hata = document.getElementById(girdi.dataset.hata || "fotografHata");
+    const kaldir = document.getElementById(girdi.dataset.kaldir || "FotografiKaldir");
     const enBuyuk = Number(girdi.dataset.enBuyuk);
     const izinliTurler = ["image/jpeg", "image/png", "image/webp"];
     const ilkIcerik = kutu.innerHTML;

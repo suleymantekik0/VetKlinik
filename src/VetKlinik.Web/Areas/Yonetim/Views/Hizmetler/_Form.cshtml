@@ -41,6 +41,28 @@
         <span asp-validation-for="Ucret" class="text-danger small"></span>
     </div>
     <div class="col-12">
+        <label asp-for="Gorsel" class="form-label"></label> <span class="text-muted small">(isteğe bağlı)</span>
+        <div class="d-flex flex-wrap align-items-start gap-3">
+            <div class="hizmet-onizleme" id="gorselOnizleme">
+                <img src="@(Model.MevcutGorselYolu ?? Hizmet.VarsayilanGorsel)" alt="Mevcut görsel" />
+            </div>
+            <div class="flex-grow-1">
+                <input asp-for="Gorsel" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control"
+                       data-onizleme="#gorselOnizleme" data-hata="gorselHata" data-kaldir="GorseliKaldir"
+                       data-en-buyuk="@FotografDeposu.EnBuyukBoyut" />
+                <div class="form-text">JPG, PNG veya WEBP; en fazla 2 MB. Seçilmezse mevcut görsel (veya genel çizim) kullanılır.</div>
+                <span class="text-danger small" id="gorselHata"></span>
+                @if (Model.MevcutGorselYolu is not null)
+                {
+                    <div class="form-check mt-2">
+                        <input asp-for="GorseliKaldir" class="form-check-input" />
+                        <label asp-for="GorseliKaldir" class="form-check-label"></label>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
         <div class="form-check form-switch">
             <input asp-for="Aktif" class="form-check-input" role="switch" />
             <label asp-for="Aktif" class="form-check-label"></label>

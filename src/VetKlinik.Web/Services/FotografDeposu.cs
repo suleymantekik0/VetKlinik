@@ -1,10 +1,13 @@
 namespace VetKlinik.Web.Services;
 
-/// <summary>Evcil hayvan fotoğraflarını wwwroot/uploads/hayvanlar altında saklar.</summary>
+/// <summary>Yüklenen resimleri wwwroot/uploads altında saklar: evcil hayvan fotoğrafları ve hizmet görselleri.</summary>
 public interface IFotografDeposu
 {
-    /// <summary>Dosyayı doğrular ve kaydeder; başarılıysa web yolunu (ör. /uploads/hayvanlar/x.jpg) döndürür.</summary>
-    Task<IslemSonucu<string>> KaydetAsync(IFormFile dosya);
+    /// <summary>
+    /// Dosyayı doğrular ve kaydeder; başarılıysa web yolunu (ör. /uploads/hayvanlar/x.jpg) döndürür.
+    /// klasor: FotografDeposu.Hayvanlar veya FotografDeposu.Hizmetler.
+    /// </summary>
+    Task<IslemSonucu<string>> KaydetAsync(IFormFile dosya, string klasor = FotografDeposu.Hayvanlar);
 
     /// <summary>Daha önce kaydedilmiş fotoğrafı siler (yol boşsa veya klasör dışındaysa bir şey yapmaz).</summary>
     void Sil(string? webYolu);
@@ -12,7 +15,9 @@ public interface IFotografDeposu
 
 public class FotografDeposu(IWebHostEnvironment env) : IFotografDeposu
 {
-    private const string WebKlasoru = "/uploads/hayvanlar/";
+    public const string Hayvanlar = "hayvanlar";
+    public const string Hizmetler = "hizmetler";
+    private static readonly string[] Klasorler = [Hayvanlar, Hizmetler];
     public const long EnBuyukBoyut = 2 * 1024 * 1024; // 2 MB
 
     // Uzantıya güvenmek yetmez: dosyanın ilk baytları da gerçek resim imzasıyla karşılaştırılır.
@@ -24,10 +29,12 @@ public class FotografDeposu(IWebHostEnvironment env) : IFotografDeposu
         [".webp"] = [[0x52, 0x49, 0x46, 0x46]] // "RIFF" (devamında "WEBP" ayrıca kontrol edilir)
     };
 
-    private string FizikselKlasor => Path.Combine(env.WebRootPath, "uploads", "hayvanlar");
+    private string FizikselKlasor(string klasor) => Path.Combine(env.WebRootPath, "uploads", klasor);
 
-    public async Task<IslemSonucu<string>> KaydetAsync(IFormFile dosya)
+    public async Task<IslemSonucu<string>> KaydetAsync(IFormFile dosya, string klasor = Hayvanlar)
     {
+        if (!Klasorler.Contains(klasor))
+            throw new ArgumentException("Geçersiz yükleme klasörü.", nameof(klasor));
         if (dosya.Length == 0)
             return IslemSonucu<string>.Basarisiz("Seçilen fotoğraf dosyası boş.");
         if (dosya.Length > EnBuyukBoyut)
@@ -50,20 +57,22 @@ public class FotografDeposu(IWebHostEnvironment env) : IFotografDeposu
 
         // Kullanıcının verdiği ad kullanılmaz (yol enjeksiyonu ve çakışma olmasın)
         var dosyaAdi = $"{Guid.NewGuid():N}{uzanti.ToLowerInvariant()}";
-        Directory.CreateDirectory(FizikselKlasor);
-        await using (var yazma = File.Create(Path.Combine(FizikselKlasor, dosyaAdi)))
+        Directory.CreateDirectory(FizikselKlasor(klasor));
+        await using (var yazma = File.Create(Path.Combine(FizikselKlasor(klasor), dosyaAdi)))
             await dosya.CopyToAsync(yazma);
 
-        return IslemSonucu<string>.Tamam(WebKlasoru + dosyaAdi);
+        return IslemSonucu<string>.Tamam($"/uploads/{klasor}/{dosyaAdi}");
     }
 
     public void Sil(string? webYolu)
     {
-        if (string.IsNullOrEmpty(webYolu) || !webYolu.StartsWith(WebKlasoru, StringComparison.Ordinal))
+        // Yalnızca yüklenen dosyalar silinir; /img altındaki hazır çizimlere dokunulmaz
+        var klasor = Klasorler.FirstOrDefault(k => webYolu?.StartsWith($"/uploads/{k}/", StringComparison.Ordinal) == true);
+        if (klasor is null)
             return;
 
         var dosyaAdi = Path.GetFileName(webYolu); // "../" gibi parçalar atılır
-        var yol = Path.Combine(FizikselKlasor, dosyaAdi);
+        var yol = Path.Combine(FizikselKlasor(klasor), dosyaAdi!);
         if (File.Exists(yol))
             File.Delete(yol);
     }

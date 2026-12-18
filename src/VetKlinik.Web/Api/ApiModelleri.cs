@@ -26,10 +26,13 @@ public record KlinikDetayDto(int Id, string Ad, string Adres, string Telefon, st
             .ToList());
 }
 
-public record HizmetDto(int Id, int KlinikId, string Ad, string? Aciklama, int SureDakika, decimal Ucret, bool Aktif)
+/// <summary>GorselYolu site köküne göre adres (ör. /img/hizmetler/asi-uygulamasi.svg).</summary>
+public record HizmetDto(int Id, int KlinikId, string Ad, string? Aciklama, int SureDakika, decimal Ucret, bool Aktif, string GorselYolu)
 {
-    public static HizmetDto Olustur(HizmetListeOgesi h) => new(h.Id, h.KlinikId, h.Ad, h.Aciklama, h.SureDakika, h.Ucret, h.Aktif);
-    public static HizmetDto Olustur(Hizmet h) => new(h.Id, h.KlinikId, h.Ad, h.Aciklama, h.SureDakika, h.Ucret, h.Aktif);
+    public static HizmetDto Olustur(HizmetListeOgesi h) =>
+        new(h.Id, h.KlinikId, h.Ad, h.Aciklama, h.SureDakika, h.Ucret, h.Aktif, h.GorselYolu ?? Hizmet.VarsayilanGorsel);
+    public static HizmetDto Olustur(Hizmet h) =>
+        new(h.Id, h.KlinikId, h.Ad, h.Aciklama, h.SureDakika, h.Ucret, h.Aktif, h.GorselYolu ?? Hizmet.VarsayilanGorsel);
 }
 
 public record HekimDto(int Id, string TamAd, List<string> Uzmanliklar);

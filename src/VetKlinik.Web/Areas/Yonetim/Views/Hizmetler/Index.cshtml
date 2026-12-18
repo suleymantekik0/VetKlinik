@@ -67,11 +67,16 @@ else
                     {
                         <tr class="@(h.Aktif ? "" : "text-muted")">
                             <td>
-                                <a class="fw-semibold" asp-action="Details" asp-route-id="@h.Id">@h.Ad</a>
-                                @if (!string.IsNullOrWhiteSpace(h.Aciklama))
-                                {
-                                    <div class="small text-muted text-truncate" style="max-width: 22rem">@h.Aciklama</div>
-                                }
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="@(h.GorselYolu ?? Hizmet.VarsayilanGorsel)" class="hizmet-kucuk" alt="" />
+                                    <div class="min-w-0">
+                                        <a class="fw-semibold" asp-action="Details" asp-route-id="@h.Id">@h.Ad</a>
+                                        @if (!string.IsNullOrWhiteSpace(h.Aciklama))
+                                        {
+                                            <div class="small text-muted text-truncate" style="max-width: 22rem">@h.Aciklama</div>
+                                        }
+                                    </div>
+                                </div>
                             </td>
                             <td class="d-none d-lg-table-cell">@h.KlinikAd</td>
                             <td class="text-end text-nowrap">@h.SureDakika dk</td>

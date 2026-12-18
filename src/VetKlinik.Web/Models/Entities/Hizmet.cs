@@ -31,6 +31,14 @@ public class Hizmet
 
     public bool Aktif { get; set; } = true;
 
+    /// <summary>Kartlarda gösterilen görsel: hazır çizim (/img/hizmetler/...) veya admin'in yüklediği resim (/uploads/hizmetler/...).</summary>
+    [StringLength(200)]
+    [Display(Name = "Görsel")]
+    public string? GorselYolu { get; set; }
+
+    /// <summary>Görseli olmayan hizmet için gösterilen genel çizim.</summary>
+    public const string VarsayilanGorsel = "/img/hizmetler/varsayilan.svg";
+
     /// <summary>Bu hizmeti verebilen hekimler (çoka-çok).</summary>
     public ICollection<Veteriner> Veterinerler { get; set; } = new List<Veteriner>();
     public ICollection<Randevu> Randevular { get; set; } = new List<Randevu>();
