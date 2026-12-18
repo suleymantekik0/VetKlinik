@@ -93,6 +93,14 @@
                                     @(r.Durum == RandevuDurumu.Onaylandi ? "İptal et" : "Reddet")
                                 </button>
                             }
+                            @if (Model.SilmeIslemi && r.Silinebilir)
+                            {
+                                <form asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="Sil"
+                                      asp-route-id="@r.Id" asp-route-donusUrl="@Model.DonusUrl" method="post" class="d-inline"
+                                      data-onay="@ozet randevu kaydı kalıcı olarak silinsin mi?">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Sil</button>
+                                </form>
+                            }
                         </td>
                     </tr>
                 }

@@ -15,6 +15,8 @@ public class RandevuTablosuModel
     public bool HekimSutunu { get; set; }
     /// <summary>Muayene notu düğmeleri; notu yalnızca hekim girebildiği için yönetim panelinde kapalıdır.</summary>
     public bool MuayeneIslemi { get; set; }
+    /// <summary>Sonuçlanmış randevuları silme düğmesi (yalnızca yönetim paneli).</summary>
+    public bool SilmeIslemi { get; set; }
     public string BosMesaj { get; set; } = "Randevu bulunamadı.";
     /// <summary>İşlemden sonra dönülecek adres (filtreler korunur).</summary>
     public string? DonusUrl { get; set; }

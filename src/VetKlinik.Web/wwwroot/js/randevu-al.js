@@ -59,7 +59,8 @@
         const adres = form.dataset.saatUrl
             + "?veterinerId=" + encodeURIComponent(hekim.value)
             + "&hizmetId=" + encodeURIComponent(hizmet.value)
-            + "&tarih=" + encodeURIComponent(tarih.value);
+            + "&tarih=" + encodeURIComponent(tarih.value)
+            + (form.dataset.haricRandevu ? "&haricRandevuId=" + encodeURIComponent(form.dataset.haricRandevu) : "");
         const yanit = await fetch(adres);
         if (no !== istekNo) return;
         if (!yanit.ok) {

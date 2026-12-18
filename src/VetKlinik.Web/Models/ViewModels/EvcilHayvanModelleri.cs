@@ -74,6 +74,9 @@ public class EvcilHayvanFormModel
 
 public class AsiFormModel
 {
+    /// <summary>Düzenlenen kaydın Id'si; yeni kayıtta 0.</summary>
+    public int Id { get; set; }
+
     public int EvcilHayvanId { get; set; }
 
     [Required(ErrorMessage = "Aşı adı zorunludur.")]
@@ -96,6 +99,7 @@ public class AsiFormModel
 
     public AsiKaydi EntityeDonustur() => new()
     {
+        Id = Id,
         EvcilHayvanId = EvcilHayvanId,
         AsiAdi = AsiAdi,
         YapilmaTarihi = YapilmaTarihi!.Value,

@@ -1,12 +1,13 @@
 @model RandevuFormModel
 @{
-    ViewData["Title"] = "Randevu Al";
+    var duzenleme = Model.RandevuId is not null;
+    ViewData["Title"] = duzenleme ? "Randevuyu Değiştir" : "Randevu Al";
     var bugun = DateOnly.FromDateTime(DateTime.Today);
 }
 
 <div class="card shadow-sm form-kart mx-auto">
     <div class="card-body p-4">
-        <h1 class="h4 mb-1">Randevu Al</h1>
+        <h1 class="h4 mb-1">@ViewData["Title"]</h1>
         <p class="text-muted small mb-4">
             Talebiniz klinik tarafından onaylandığında kesinleşir. Randevunuzu en geç
             @RandevuServisi.IptalSiniriSaat saat öncesine kadar iptal edebilirsiniz.
@@ -18,7 +19,8 @@
         }
         else
         {
-            <form asp-action="Al" method="post" id="randevuFormu"
+            <form asp-action="@(duzenleme ? "Duzenle" : "Al")" asp-route-id="@Model.RandevuId" method="post" id="randevuFormu"
+                  data-haric-randevu="@Model.RandevuId"
                   data-hekim-url="@Url.Action("Hekimler")" data-saat-url="@Url.Action("Saatler")"
                   data-secili-hekim="@Model.VeterinerId" data-secili-saat="@Model.Saat?.ToString("HH:mm")">
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
@@ -79,7 +81,7 @@
                 </div>
 
                 <div class="mt-4 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">Randevu talebi gönder</button>
+                    <button type="submit" class="btn btn-primary">@(duzenleme ? "Değişiklikleri kaydet" : "Randevu talebi gönder")</button>
                     <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
                 </div>
             </form>

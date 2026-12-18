@@ -27,6 +27,8 @@ public interface IEvcilHayvanServisi
     Task<IslemSonucu> SilAsync(int id, string sahipId);
 
     Task<IslemSonucu<int>> AsiEkleAsync(AsiKaydi asi, string sahipId);
+    Task<AsiKaydi?> AsiGetirAsync(int asiId, string sahipId);
+    Task<IslemSonucu> AsiGuncelleAsync(AsiKaydi asi, string sahipId);
     Task<IslemSonucu> AsiSilAsync(int asiId, string sahipId);
 }
 
@@ -161,14 +163,8 @@ public class EvcilHayvanServisi(ApplicationDbContext db, IFotografDeposu fotogra
             .FirstOrDefaultAsync(h => h.Id == asi.EvcilHayvanId && h.SahipId == sahipId);
         if (hayvan is null)
             return IslemSonucu<int>.Basarisiz("Evcil hayvan bulunamadı.");
-
-        if (asi.YapilmaTarihi > Bugun)
-            return IslemSonucu<int>.Basarisiz("Aşının yapıldığı tarih ileri bir tarih olamaz.");
-        if (asi.YapilmaTarihi < hayvan.DogumTarihi)
-            return IslemSonucu<int>.Basarisiz(
-                $"Aşı tarihi, {hayvan.Ad} adlı hayvanın doğum tarihinden ({hayvan.DogumTarihi:dd.MM.yyyy}) önce olamaz.");
-        if (asi.SonrakiDozTarihi is DateOnly sonraki && sonraki <= asi.YapilmaTarihi)
-            return IslemSonucu<int>.Basarisiz("Sonraki doz tarihi, aşının yapıldığı tarihten sonra olmalıdır.");
+        if (AsiHatasi(asi, hayvan) is { } hata)
+            return IslemSonucu<int>.Basarisiz(hata);
 
         asi.AsiAdi = asi.AsiAdi.Trim();
         asi.Notlar = string.IsNullOrWhiteSpace(asi.Notlar) ? null : asi.Notlar.Trim();
@@ -176,6 +172,43 @@ public class EvcilHayvanServisi(ApplicationDbContext db, IFotografDeposu fotogra
         db.AsiKayitlari.Add(asi);
         await db.SaveChangesAsync();
         return IslemSonucu<int>.Tamam(asi.Id);
+    }
+
+    public Task<AsiKaydi?> AsiGetirAsync(int asiId, string sahipId) =>
+        db.AsiKayitlari.AsNoTracking()
+            .Include(a => a.EvcilHayvan)
+            .FirstOrDefaultAsync(a => a.Id == asiId && a.EvcilHayvan!.SahipId == sahipId);
+
+    public async Task<IslemSonucu> AsiGuncelleAsync(AsiKaydi girdi, string sahipId)
+    {
+        var asi = await db.AsiKayitlari.Include(a => a.EvcilHayvan)
+            .FirstOrDefaultAsync(a => a.Id == girdi.Id && a.EvcilHayvan!.SahipId == sahipId);
+        if (asi is null)
+            return IslemSonucu.Basarisiz("Aşı kaydı bulunamadı.");
+        // Hekimin uyguladığı aşı resmi kayıttır; sahibi değiştiremez
+        if (asi.VeterinerId is not null)
+            return IslemSonucu.Basarisiz("Hekim tarafından girilen aşı kaydı değiştirilemez.");
+        if (AsiHatasi(girdi, asi.EvcilHayvan!) is { } hata)
+            return IslemSonucu.Basarisiz(hata);
+
+        asi.AsiAdi = girdi.AsiAdi.Trim();
+        asi.YapilmaTarihi = girdi.YapilmaTarihi;
+        asi.SonrakiDozTarihi = girdi.SonrakiDozTarihi;
+        asi.Notlar = string.IsNullOrWhiteSpace(girdi.Notlar) ? null : girdi.Notlar.Trim();
+        await db.SaveChangesAsync();
+        return IslemSonucu.Tamam();
+    }
+
+    /// <summary>Aşı ekleme ve güncellemede ortak tarih kuralları; sorun yoksa null.</summary>
+    private static string? AsiHatasi(AsiKaydi asi, EvcilHayvan hayvan)
+    {
+        if (asi.YapilmaTarihi > Bugun)
+            return "Aşının yapıldığı tarih ileri bir tarih olamaz.";
+        if (asi.YapilmaTarihi < hayvan.DogumTarihi)
+            return $"Aşı tarihi, {hayvan.Ad} adlı hayvanın doğum tarihinden ({hayvan.DogumTarihi:dd.MM.yyyy}) önce olamaz.";
+        if (asi.SonrakiDozTarihi is DateOnly sonraki && sonraki <= asi.YapilmaTarihi)
+            return "Sonraki doz tarihi, aşının yapıldığı tarihten sonra olmalıdır.";
+        return null;
     }
 
     public async Task<IslemSonucu> AsiSilAsync(int asiId, string sahipId)

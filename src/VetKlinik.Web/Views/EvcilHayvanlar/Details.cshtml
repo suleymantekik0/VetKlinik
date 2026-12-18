@@ -121,10 +121,11 @@
                                     <td class="d-none d-md-table-cell small">
                                         @(a.Veteriner is not null ? a.Veteriner.TamAd : "Sahibi tarafından girildi")
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end text-nowrap">
                                         @if (a.VeterinerId is null)
                                         {
-                                            <form asp-action="AsiSil" asp-route-id="@a.Id" asp-route-hayvanId="@h.Id" method="post"
+                                            <a class="btn btn-sm btn-outline-primary" asp-action="AsiDuzenle" asp-route-id="@a.Id">Düzenle</a>
+                                            <form asp-action="AsiSil" asp-route-id="@a.Id" asp-route-hayvanId="@h.Id" method="post" class="d-inline"
                                                   data-onay="@a.AsiAdi aşı kaydı silinsin mi?">
                                                 <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
                                             </form>

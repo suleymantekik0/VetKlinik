@@ -11,8 +11,8 @@ namespace VetKlinik.Web.Mcp;
 
 /// <summary>
 /// Yapay zekâ asistanının /mcp üzerinden çağırdığı araçlar. İş kuralları web sitesi ve REST API ile aynı
-/// servislerden gelir. [Authorize] işaretli araçlar yalnızca Üye token'ı ile bağlanan istemciye görünür
-/// ve yalnızca o üyenin kayıtlarında çalışır.
+/// servislerden gelir. /mcp ucuna yalnızca geçerli token ile bağlanılır (Program.cs, "Mcp" politikası).
+/// [Authorize(Roles = Uye)] işaretli araçlar yalnızca üyeye görünür ve yalnızca o üyenin kayıtlarında çalışır.
 /// </summary>
 [McpServerToolType]
 public class KlinikAraclari(
@@ -56,7 +56,33 @@ public class KlinikAraclari(
         [Description("Tarih, yyyy-AA-gg biçiminde (ör. 2026-12-21)")] DateOnly tarih) =>
         BosSaatlerDto.Olustur(tarih, await randevuServisi.BosSaatleriGetirAsync(hekimId, hizmetId, tarih));
 
+    [McpServerTool(Name = "uygun_saatler", ReadOnly = true)]
+    [Description("Verilen gün ve hizmet için boş saati olan hekimleri ve her hekimin boş saatlerini listeler. " +
+                 "Kimse uygun değilse mesaj nedenini açıklar (klinik kapalı vb.).")]
+    public async Task<UygunHekimlerDto> UygunSaatler(
+        [Description("hizmetleri_listele aracından gelen hizmet Id'si")] int hizmetId,
+        [Description("Tarih, yyyy-AA-gg biçiminde (ör. 2026-12-21)")] DateOnly tarih) =>
+        UygunHekimlerDto.Olustur(hizmetId, tarih, await randevuServisi.UygunHekimlerAsync(hizmetId, tarih));
+
     // ---- Üye araçları ----
+
+    [McpServerTool(Name = "asi_takvimi", ReadOnly = true)]
+    [Authorize(Roles = Roller.Uye)]
+    [Description("Üyenin adı verilen evcil hayvanının aşı geçmişini ve sıradaki aşı dozlarını (yaklaşan/geciken) döndürür. " +
+                 "Ör. \"Pamuk'un bir sonraki aşısı ne zaman?\" sorusu için.")]
+    public async Task<AsiTakvimi> AsiTakvimi(
+        ClaimsPrincipal kullanici,
+        [Description("Evcil hayvanın adı (büyük/küçük harf fark etmez)")] string hayvanAdi)
+    {
+        var sahipId = Kimlik(kullanici);
+        var aranan = hayvanAdi.Trim();
+        var hayvanlar = await hayvanServisi.ListeleAsync(sahipId);
+        var eslesen = hayvanlar.FirstOrDefault(h => string.Equals(h.Ad, aranan, StringComparison.CurrentCultureIgnoreCase))
+            ?? throw new McpException($"\"{aranan}\" adında evcil hayvanınız yok. Kayıtlı hayvanlarınız: " +
+                                      (hayvanlar.Count == 0 ? "yok" : string.Join(", ", hayvanlar.Select(h => h.Ad))) + ".");
+        var hayvan = await hayvanServisi.GetirAsync(eslesen.Id, sahipId) ?? throw new McpException("Evcil hayvan bulunamadı.");
+        return Services.AsiTakvimi.Olustur(hayvan);
+    }
 
     [McpServerTool(Name = "hayvanlarimi_listele", ReadOnly = true)]
     [Authorize(Roles = Roller.Uye)]

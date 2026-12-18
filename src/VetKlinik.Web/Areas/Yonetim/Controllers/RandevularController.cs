@@ -30,6 +30,7 @@ public class RandevularController(IRandevuServisi randevuServisi, IVeterinerServ
                 Area = "Yonetim",
                 Controller = "Randevular",
                 HekimSutunu = true,
+                SilmeIslemi = true,
                 BosMesaj = "Filtreye uyan randevu bulunamadı.",
                 DonusUrl = Request.Path + Request.QueryString
             }
@@ -51,6 +52,15 @@ public class RandevularController(IRandevuServisi randevuServisi, IVeterinerServ
     {
         var sonuc = await randevuServisi.ReddetAsync(id, neden ?? string.Empty);
         if (sonuc.Basarili) Bilgi("Randevu reddedildi / iptal edildi; neden hayvan sahibine gösterilecek.");
+        else Hata(sonuc.Hata!);
+        return Don(donusUrl);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Sil(int id, string? donusUrl)
+    {
+        var sonuc = await randevuServisi.SilAsync(id);
+        if (sonuc.Basarili) Bilgi("Randevu kaydı silindi.");
         else Hata(sonuc.Hata!);
         return Don(donusUrl);
     }

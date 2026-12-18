@@ -7,6 +7,9 @@ namespace VetKlinik.Web.Models.ViewModels;
 /// <summary>Randevu alma formu. Hekim ve saat seçenekleri seçime göre JavaScript ile yüklenir.</summary>
 public class RandevuFormModel
 {
+    /// <summary>Düzenlenen randevu; yeni talepte null.</summary>
+    public int? RandevuId { get; set; }
+
     [Required(ErrorMessage = "Evcil hayvan seçiniz.")]
     [Display(Name = "Evcil Hayvan")]
     public int? EvcilHayvanId { get; set; }

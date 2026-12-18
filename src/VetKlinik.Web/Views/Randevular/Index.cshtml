@@ -51,7 +51,11 @@ else
                     </div>
                     @if (r.IptalEdilebilir)
                     {
-                        <div class="card-footer bg-transparent text-end">
+                        <div class="card-footer bg-transparent d-flex justify-content-end gap-2">
+                            @if (r.Duzenlenebilir)
+                            {
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@r.Id">Değiştir</a>
+                            }
                             <form asp-action="Iptal" asp-route-id="@r.Id" method="post"
                                   data-onay="@r.Baslangic.ToString("dd.MM.yyyy HH:mm") tarihli randevunuz iptal edilsin mi?">
                                 <button type="submit" class="btn btn-sm btn-outline-danger">İptal et</button>

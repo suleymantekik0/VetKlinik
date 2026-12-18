@@ -30,8 +30,19 @@ public class KliniklerApiController(IKlinikServisi klinikServisi) : ApiControlle
 
 [Route("api/hizmetler")]
 [Tags("Hizmetler")]
-public class HizmetlerApiController(IHizmetServisi hizmetServisi) : ApiControllerTabani
+public class HizmetlerApiController(IHizmetServisi hizmetServisi, IRandevuServisi randevuServisi) : ApiControllerTabani
 {
+    /// <summary>Belirli bir günde bu hizmeti verebilecek, boş saati olan hekimler ve boş saatleri.</summary>
+    [HttpGet("{id:int}/uygun-hekimler"), AllowAnonymous]
+    [ProducesResponseType<UygunHekimlerDto>(200)]
+    [ProducesResponseType<ProblemDetails>(404)]
+    public async Task<ActionResult<UygunHekimlerDto>> UygunHekimler(
+        int id, [Required(ErrorMessage = "tarih zorunludur (yyyy-AA-gg).")] DateOnly? tarih)
+    {
+        if (await hizmetServisi.GetirAsync(id) is not { Aktif: true }) return Bulunamadi("Hizmet bulunamadı.");
+        return UygunHekimlerDto.Olustur(id, tarih!.Value, await randevuServisi.UygunHekimlerAsync(id, tarih.Value));
+    }
+
     /// <summary>Aktif hizmetler; klinik ve metne göre filtrelenebilir.</summary>
     [HttpGet, AllowAnonymous]
     public async Task<List<HizmetDto>> Listele(int? klinikId, string? arama) =>

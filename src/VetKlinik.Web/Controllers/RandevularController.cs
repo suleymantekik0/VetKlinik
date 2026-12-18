@@ -59,6 +59,45 @@ public class RandevularController(
         return View(model);
     }
 
+    /// <summary>Onay bekleyen talebi değiştirme; aynı form ve aynı kurallar kullanılır.</summary>
+    public async Task<IActionResult> Duzenle(int id)
+    {
+        var girdi = await randevuServisi.UyeDuzenlemeGirdisiAsync(id, KullaniciId);
+        if (girdi is null)
+        {
+            TempData["Hata"] = "Bu randevu değiştirilemez. Yalnızca onay bekleyen talepler, en geç " +
+                               $"{RandevuServisi.IptalSiniriSaat} saat öncesine kadar değiştirilebilir.";
+            return RedirectToAction(nameof(Index));
+        }
+        var model = new RandevuFormModel
+        {
+            RandevuId = id, EvcilHayvanId = girdi.EvcilHayvanId, HizmetId = girdi.HizmetId, VeterinerId = girdi.VeterinerId,
+            Tarih = DateOnly.FromDateTime(girdi.Baslangic), Saat = TimeOnly.FromDateTime(girdi.Baslangic), SahipNotu = girdi.SahipNotu
+        };
+        await SecenekleriDoldurAsync(model);
+        return View("Al", model);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Duzenle([FromRoute] int id, RandevuFormModel model)
+    {
+        model.RandevuId = id;
+        if (ModelState.IsValid)
+        {
+            var sonuc = await randevuServisi.UyeGuncelleAsync(id, model.GirdiyeDonustur(), KullaniciId);
+            if (sonuc.Basarili)
+            {
+                TempData["Bilgi"] = $"Randevu talebiniz güncellendi ({model.Tarih:dd.MM.yyyy} {model.Saat:HH\\:mm}).";
+                return RedirectToAction(nameof(Index));
+            }
+            ModelState.AddModelError(string.Empty, sonuc.Hata!);
+            ModelState.Remove(nameof(model.Saat));
+            model.Saat = null;
+        }
+        await SecenekleriDoldurAsync(model);
+        return View("Al", model);
+    }
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Iptal(int id)
     {
@@ -83,10 +122,13 @@ public class RandevularController(
         Json(await randevuServisi.HekimSecenekleriAsync(hizmetId));
 
     /// <summary>Hekimin seçilen gündeki boş saatleri: { saatler: ["09:00", ...], mesaj: null }</summary>
+    /// <remarks>haricRandevuId: düzenlenen randevu; kendi saati dolu görünmez (yalnızca üyenin kendi randevusu).</remarks>
     [HttpGet]
-    public async Task<IActionResult> Saatler(int veterinerId, int hizmetId, DateOnly tarih)
+    public async Task<IActionResult> Saatler(int veterinerId, int hizmetId, DateOnly tarih, int? haricRandevuId)
     {
-        var sonuc = await randevuServisi.BosSaatleriGetirAsync(veterinerId, hizmetId, tarih);
+        if (haricRandevuId is int haric && await randevuServisi.UyeDuzenlemeGirdisiAsync(haric, KullaniciId) is null)
+            haricRandevuId = null;
+        var sonuc = await randevuServisi.BosSaatleriGetirAsync(veterinerId, hizmetId, tarih, haricRandevuId);
         if (!sonuc.Basarili)
             return Json(new { saatler = Array.Empty<string>(), mesaj = sonuc.Hata });
 

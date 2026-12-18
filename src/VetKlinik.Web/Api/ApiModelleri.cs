@@ -90,6 +90,18 @@ public record RandevuDto(
         r.Ucret, r.Durum, r.SahipNotu, r.RedNedeni, r.IptalEdilebilir);
 }
 
+/// <summary>Seçilen gün ve hizmet için boş saati olan hekimler; kimse yoksa Mesaj nedenini açıklar.</summary>
+public record UygunHekimlerDto(int HizmetId, DateOnly Tarih, List<UygunHekimDto> Hekimler, string? Mesaj)
+{
+    public static UygunHekimlerDto Olustur(int hizmetId, DateOnly tarih, IslemSonucu<List<UygunHekim>> sonuc) => new(
+        hizmetId, tarih,
+        sonuc.Deger?.Select(h => new UygunHekimDto(h.HekimId, h.TamAd, h.Uzmanliklar,
+            h.Saatler.Select(s => s.ToString("HH:mm")).ToList())).ToList() ?? [],
+        sonuc.Hata);
+}
+
+public record UygunHekimDto(int HekimId, string TamAd, List<string> Uzmanliklar, List<string> Saatler);
+
 // ---- İstekler ----
 
 public class OturumIstegi

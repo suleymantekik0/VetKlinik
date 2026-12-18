@@ -47,10 +47,10 @@ builder.Services.ConfigureApplicationCookie(options =>
 // REST API ve MCP istemcileri çerez yerine Bearer token kullanır (token: POST /api/oturum)
 builder.Services.AddAuthentication().AddBearerToken(IdentityConstants.BearerScheme);
 
-// /mcp: token varsa kullanıcı tanınır, yoksa yalnızca herkese açık araçlar görünür
+// /mcp yalnızca geçerli Bearer token ile kullanılabilir (token: POST /api/oturum); token'sız istek 401 alır
 builder.Services.AddAuthorizationBuilder().AddPolicy("Mcp", p => p
     .AddAuthenticationSchemes(IdentityConstants.BearerScheme)
-    .RequireAssertion(_ => true));
+    .RequireAuthenticatedUser());
 builder.Services.AddMcpServer()
     .WithHttpTransport(o => o.Stateless = true)
     .AddAuthorizationFilters()

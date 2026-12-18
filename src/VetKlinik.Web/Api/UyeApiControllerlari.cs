@@ -23,6 +23,15 @@ public class HayvanlarApiController(IEvcilHayvanServisi hayvanServisi, IMuayeneS
     public async Task<ActionResult<HayvanDetayDto>> Getir(int id) =>
         await DetayAsync(id) is { } detay ? detay : Bulunamadi("Evcil hayvan bulunamadı.");
 
+    /// <summary>Aşı geçmişi ve her aşının sıradaki dozu (en yakından uzağa; geciken dozlar işaretli).</summary>
+    [HttpGet("{id:int}/asilar")]
+    [ProducesResponseType<AsiTakvimi>(200)]
+    [ProducesResponseType<ProblemDetails>(404)]
+    public async Task<ActionResult<AsiTakvimi>> Asilar(int id) =>
+        await hayvanServisi.GetirAsync(id, KullaniciId) is { } hayvan
+            ? AsiTakvimi.Olustur(hayvan)
+            : Bulunamadi("Evcil hayvan bulunamadı.");
+
     /// <summary>Yeni hayvan ekler (fotoğraf yalnızca web arayüzünden yüklenir).</summary>
     [HttpPost]
     [ProducesResponseType<HayvanDetayDto>(201)]
@@ -91,6 +100,18 @@ public class RandevularApiController(IRandevuServisi randevuServisi) : ApiContro
         var sonuc = await randevuServisi.OlusturAsync(istek.GirdiyeDonustur(), KullaniciId);
         if (!sonuc.Basarili) return KuralIhlali(sonuc.Hata);
         return CreatedAtAction(nameof(Getir), new { id = sonuc.Deger }, await BulAsync(sonuc.Deger));
+    }
+
+    /// <summary>Onay bekleyen talebi değiştirir (yeni randevuyla aynı kurallar); saat uygun değilse 409.</summary>
+    [HttpPut("{id:int}")]
+    [ProducesResponseType<RandevuDto>(200)]
+    [ProducesResponseType<ProblemDetails>(404)]
+    [ProducesResponseType<ProblemDetails>(409)]
+    public async Task<ActionResult<RandevuDto>> Guncelle(int id, RandevuIstegi istek)
+    {
+        if (await BulAsync(id) is null) return Bulunamadi("Randevu bulunamadı.");
+        var sonuc = await randevuServisi.UyeGuncelleAsync(id, istek.GirdiyeDonustur(), KullaniciId);
+        return sonuc.Basarili ? (await BulAsync(id))! : KuralIhlali(sonuc.Hata);
     }
 
     /// <summary>Randevuyu iptal eder (en geç 2 saat öncesine kadar).</summary>

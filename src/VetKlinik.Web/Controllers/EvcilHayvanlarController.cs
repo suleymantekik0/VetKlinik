@@ -134,6 +134,46 @@ public class EvcilHayvanlarController(
         });
     }
 
+    /// <summary>Sahibin girdiği aşı kaydını düzenleme (hekimin girdiği kayıt değiştirilemez).</summary>
+    public async Task<IActionResult> AsiDuzenle(int id)
+    {
+        var asi = await hayvanServisi.AsiGetirAsync(id, KullaniciId);
+        if (asi is null) return NotFound();
+        if (asi.VeterinerId is not null)
+        {
+            TempData["Hata"] = "Hekim tarafından girilen aşı kaydı değiştirilemez.";
+            return RedirectToAction(nameof(Details), null, new { id = asi.EvcilHayvanId }, "asilar");
+        }
+        ViewData["Hayvan"] = asi.EvcilHayvan;
+        return View(new AsiFormModel
+        {
+            Id = asi.Id, EvcilHayvanId = asi.EvcilHayvanId, AsiAdi = asi.AsiAdi,
+            YapilmaTarihi = asi.YapilmaTarihi, SonrakiDozTarihi = asi.SonrakiDozTarihi, Notlar = asi.Notlar
+        });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> AsiDuzenle([FromRoute] int id, AsiFormModel model)
+    {
+        var asi = await hayvanServisi.AsiGetirAsync(id, KullaniciId);
+        if (asi is null) return NotFound();
+        model.Id = id;
+        model.EvcilHayvanId = asi.EvcilHayvanId; // formdan gelen değere güvenilmez
+
+        if (ModelState.IsValid)
+        {
+            var sonuc = await hayvanServisi.AsiGuncelleAsync(model.EntityeDonustur(), KullaniciId);
+            if (sonuc.Basarili)
+            {
+                TempData["Bilgi"] = $"{model.AsiAdi.Trim()} aşı kaydı güncellendi.";
+                return RedirectToAction(nameof(Details), null, new { id = asi.EvcilHayvanId }, "asilar");
+            }
+            ModelState.AddModelError(string.Empty, sonuc.Hata!);
+        }
+        ViewData["Hayvan"] = asi.EvcilHayvan;
+        return View(model);
+    }
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> AsiSil(int id, int hayvanId)
     {

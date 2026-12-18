@@ -1,0 +1,47 @@
+@model AsiFormModel
+@{
+    var hayvan = (EvcilHayvan)ViewData["Hayvan"]!;
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+    ViewData["Title"] = $"{hayvan.Ad} - Aşı Kaydını Düzenle";
+}
+
+<div class="card shadow-sm form-kart mx-auto">
+    <div class="card-body p-4">
+        <h1 class="h4 mb-1">Aşı Kaydını Düzenle</h1>
+        <p class="text-muted mb-4">@hayvan.Ad</p>
+        <form asp-action="AsiDuzenle" asp-route-id="@Model.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="AsiAdi" class="form-label"></label>
+                <input asp-for="AsiAdi" class="form-control" />
+                <span asp-validation-for="AsiAdi" class="text-danger small"></span>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label asp-for="YapilmaTarihi" class="form-label"></label>
+                    <input asp-for="YapilmaTarihi" type="date" asp-format="{0:yyyy-MM-dd}"
+                           min="@hayvan.DogumTarihi.ToString("yyyy-MM-dd")" max="@bugun.ToString("yyyy-MM-dd")" class="form-control" />
+                    <span asp-validation-for="YapilmaTarihi" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="SonrakiDozTarihi" class="form-label"></label> <span class="text-muted small">(isteğe bağlı)</span>
+                    <input asp-for="SonrakiDozTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+                    <span asp-validation-for="SonrakiDozTarihi" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Notlar" class="form-label"></label> <span class="text-muted small">(isteğe bağlı)</span>
+                <input asp-for="Notlar" class="form-control" />
+                <span asp-validation-for="Notlar" class="text-danger small"></span>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.EvcilHayvanId" asp-fragment="asilar">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
